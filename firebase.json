@@ -1,0 +1,8 @@
+{
+  "firestore": {
+    "databaseId": "ai-studio-languageappdour-6ba8b6c7-4f34-4ba5-a06a-1b6259bfba1b",
+    "rules": "firestore.rules",
+    "edition": "ENTERPRISE",
+    "dataAccessMode": "FIRESTORE_NATIVE"
+  }
+}
