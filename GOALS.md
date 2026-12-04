@@ -1,39 +1,51 @@
 # Goals — Dour / Turn
 
-> **DRAFT — proposed by Claude on 2026-12-04. Not approved by Maryam. Nothing here is a commitment until she approves it.**
+> **APPROVED by Maryam on 2026-12-04.** Roadmap: [ROADMAP.md](ROADMAP.md).
 
-## Proposed goal
+## Goal
 
-Keep Dour a reliable party game that a group can start and finish without hitting a bug, in maintenance mode: close the open QA gaps and fix reported bugs only, with no new features.
+Keep Dour a reliable web/PWA party game that a group of Persian or English speakers can start and finish without hitting a bug, **including with no network**. The project stays in maintenance mode: fix reported bugs, close the open QA gaps, make offline play real with a service worker, and narrow the UI to Persian and English. No other new features. The Google Play release is parked.
 
 ## Target user
 
-A group of 4, 6 or 8 friends or family members, mostly Persian speakers, sitting together with one phone. They open the live link or the installed PWA and want a round to start in under a minute, without signing in.
+A group of 4, 6 or 8 friends or family members, mostly Persian speakers (English as the second language), sitting together with one phone. They open the live link or the installed PWA and want a round to start in under a minute, without signing in and without needing a network connection.
 
 ## What "done" means
 
-All 10 scenarios in Maryam's QA checklist ([docs/project-brief.fa.md](docs/project-brief.fa.md)) have a recorded pass, the two open manual tests in `README.md` are done, every bug found during that work is fixed or written down as an issue, and the docs make no claim that the code does not support (for example "offline" and the language count).
+- All 10 scenarios in Maryam's QA checklist ([docs/project-brief.fa.md](docs/project-brief.fa.md)), including "PWA install" and "works offline", have a recorded pass.
+- The installed PWA starts cold in airplane mode and plays a full round: a service worker caches the app shell, and the page no longer depends on CDNs (Tailwind, Google Fonts, `esm.sh`) to render.
+- The language picker offers only Persian and English. The word and UI data for the other 7 languages stays in the code but is not shown.
+- Lint, tests and build run automatically on every pull request, and every bug found is fixed or written down as an issue.
+- The docs make no claim that the code does not support (offline, language count, Google Play).
 
 ## Success criteria
 
 | # | Metric | Target | How to measure | Baseline today |
 |---|---|---|---|---|
-| 1 | QA checklist scenarios with a recorded pass | 10 / 10 | Pass/fail table per scenario, with date and device, kept in the repo | 0 / 10 recorded |
-| 2 | Automated test suite | 100 % passing on `main`, 0 new failing tests per PR | `npm test` in CI (`android-build.yml` already runs it; add it to every PR) | 159 / 159 passing on 18 Nov 2026 (`README.md`); not re-run since |
-| 3 | Open bug issues labelled `bug` older than 30 days | 0 | GitHub issues filter | Unknown (no issue tracker use seen in the repo) |
-| 4 | Word list reviewed for duplicates / unsuitable entries | 100 % of ~356 entries reviewed, 0 exact duplicates per language | Script that checks duplicates per language + one manual pass | Not done (`README.md`) |
-| 5 | Cold start with no network (installed PWA) | Game reaches the setup screen and plays one round | Manual test in airplane mode on one Android and one iPhone | Probably fails: no service worker, CDN dependencies in `index.html` (see [STATUS.md](STATUS.md)) |
+| 1 | QA checklist scenarios with a recorded pass | 10 / 10 | Pass/fail table per scenario, with device, kept in the repo | 0 / 10 recorded |
+| 2 | Automated checks on pull requests | Lint + test + build run on 100 % of PRs to `main`; 0 failing tests on `main` | GitHub Actions check on each PR | No PR workflow (`deploy.yml` runs on push to `main`, `android-build.yml` on demand). Locally: `npm test` 175 / 175 passing in 7 files, `npm run lint` clean, `npm run build` OK |
+| 3 | Open `bug` issues with no fix and no written decision | 0 at each maintenance check | GitHub issues filter | Unknown (no issue tracker use seen in the repo) |
+| 4 | Word list reviewed (fa and en only) | 100 % of ~356 entries reviewed in fa and en, 0 exact duplicates per language | Duplicate-check script + one manual pass | Not done (`README.md`) |
+| 5 | Cold start with no network (installed PWA) | Reaches the setup screen and plays one round | Manual test in airplane mode on one Android and one iPhone, plus an automated check that the built `dist/` has a service worker and no external `<script>`/`<link>` | Fails: no service worker; built `dist/index.html` still loads `cdn.tailwindcss.com`, Google Fonts and an `esm.sh` import map |
+| 6 | UI languages offered in the picker | 2 (fa, en) | Count of buttons in the language picker (`screens/IntroScreen.tsx`) | 9 (fa, en, nl, de, fr, ar, tr, pl, uk) |
 
-## Questions for Maryam
+## Decisions (2026-12-04)
 
-1. **Is "works offline" a promise you want to keep?** It is in your QA checklist and the Play Store text, but the app has no service worker. Making it true is a small but real code change; if offline is not important, the docs should drop the claim instead. Which one?
-2. **Is the Google Play release still a goal, or is the web/PWA version enough?** The guide and Android build exist, but there is no record of a submission. If Play is still wanted, it is more than bug-fixing (a 14-day closed test with 12 testers) and would change the goal.
-3. **Which languages do you actually support?** The code ships 9 languages, but the README and page description say Persian and English. Should QA and the word-list review cover all 9, or only fa and en?
+1. **Maintenance mode stays.** Fix reported bugs and close QA gaps only; no new features beyond the decisions below.
+2. **Offline is a promise to keep.** Add a service worker so offline really works (and remove the CDN dependencies that would break it). The "works offline" claim in the QA checklist stays.
+3. **Web/PWA is enough for now.** The Google Play release is parked: not part of this goal, revisit later. The Android wrapper and `docs/play-store-guide.fa.md` stay in the repo but are not maintained in this phase.
+4. **Languages: Persian and English only.** The other 7 languages in the code (nl, de, fr, ar, tr, pl, uk) are hidden or removed from the UI. Their data in `words.ts`, `extraWords.ts` and `translations.ts` is kept. QA and the word-list review cover fa and en only.
+
+## Out of scope
+
+- Google Play submission and closed testing (parked).
+- New game modes, categories or languages.
+- Translating or reviewing words in the 7 hidden languages.
 
 ## Based on
 
 - [STATUS.md](STATUS.md) — current state, checked against the code
-- [docs/project-brief.fa.md](docs/project-brief.fa.md) — Maryam's brief: maintenance mode, 10-scenario QA checklist
+- [docs/project-brief.fa.md](docs/project-brief.fa.md) — Maryam's brief: maintenance mode, 10-scenario QA checklist, decisions
 - [README.md](README.md) — test results and open manual tests
-- [docs/play-store-guide.fa.md](docs/play-store-guide.fa.md) — Play Store plan
-- Code: `App.tsx`, `screens/`, `database.ts`, `words.ts`, `extraWords.ts`, `index.html`, `tests/`, `.github/workflows/deploy.yml`
+- [docs/play-store-guide.fa.md](docs/play-store-guide.fa.md) — Play Store plan (parked)
+- Code: `App.tsx`, `screens/`, `i18n.ts`, `translations.ts`, `database.ts`, `words.ts`, `extraWords.ts`, `index.html`, `public/manifest.json`, `tests/`, `.github/workflows/deploy.yml`
