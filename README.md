@@ -63,6 +63,18 @@ npm test   # vitest: منطق بازی، ۱۰۰ سناریوی شبیه‌ساز
 
 ---
 
+## Project docs / مستندات پروژه
+
+- [STATUS.md](STATUS.md) — what works, what is half-done, known bugs, tech stack, live link
+- [GOALS.md](GOALS.md) — goals (approved 2026-12-04)
+- [ROADMAP.md](ROADMAP.md) — milestones and issues with effort estimates
+- [docs/project-brief.fa.md](docs/project-brief.fa.md) — Maryam's brief: goal, maintenance-mode rule, QA checklist
+- [docs/claude-code-prompt.md](docs/claude-code-prompt.md) — starter prompt for Claude Code sessions
+- [docs/play-store-guide.fa.md](docs/play-store-guide.fa.md) — Google Play release guide (moved from the repo root)
+- [AGENTS.md](AGENTS.md) — rules for all AI tools · [SECURITY.md](SECURITY.md) — security rules
+
+---
+
 ## دربارهٔ این پروژه (فارسی)
 
 <div dir="rtl" align="right">
