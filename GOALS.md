@@ -1,6 +1,6 @@
 # Goals — Dour / Turn
 
-> **APPROVED by Maryam on 2026-12-04.** Roadmap: [ROADMAP.md](ROADMAP.md).
+> **APPROVED by Maryam on 2026-12-04.** Roadmap: [ROADMAP.md](ROADMAP.md). The goals and decisions are unchanged since then; only the "Baseline" column was re-checked on 2026-12-24.
 
 ## Goal
 
@@ -20,13 +20,13 @@ A group of 4, 6 or 8 friends or family members, mostly Persian speakers (English
 
 ## Success criteria
 
-| # | Metric | Target | How to measure | Baseline today |
+| # | Metric | Target | How to measure | Baseline (2026-12-24) |
 |---|---|---|---|---|
 | 1 | QA checklist scenarios with a recorded pass | 10 / 10 | Pass/fail table per scenario, with device, kept in the repo | 0 / 10 recorded |
 | 2 | Automated checks on pull requests | Lint + test + build run on 100 % of PRs to `main`; 0 failing tests on `main` | GitHub Actions check on each PR | No PR workflow (`deploy.yml` runs on push to `main`, `android-build.yml` on demand). Locally: `npm test` 175 / 175 passing in 7 files, `npm run lint` clean, `npm run build` OK |
-| 3 | Open `bug` issues with no fix and no written decision | 0 at each maintenance check | GitHub issues filter | Unknown (no issue tracker use seen in the repo) |
-| 4 | Word list reviewed (fa and en only) | 100 % of ~356 entries reviewed in fa and en, 0 exact duplicates per language | Duplicate-check script + one manual pass | Not done (`README.md`) |
-| 5 | Cold start with no network (installed PWA) | Reaches the setup screen and plays one round | Manual test in airplane mode on one Android and one iPhone, plus an automated check that the built `dist/` has a service worker and no external `<script>`/`<link>` | Fails: no service worker; built `dist/index.html` still loads `cdn.tailwindcss.com`, Google Fonts and an `esm.sh` import map |
+| 3 | Open `bug` issues with no fix and no written decision | 0 at each maintenance check | GitHub issues filter | 0 issues labelled `bug`; 10 open roadmap issues. The bugs listed in [STATUS.md](STATUS.md) are not filed as issues yet |
+| 4 | Word list reviewed (fa and en only) | 100 % of 356 entries reviewed in fa and en, 0 exact duplicates per language | Duplicate-check script + one manual pass | 0 exact duplicates in fa and en (checked by script); manual review not done |
+| 5 | Cold start with no network (installed PWA) | Reaches the setup screen and plays one round | Manual test in airplane mode on one Android and one iPhone, plus an automated check that the built `dist/` has a service worker and no external `<script>`/`<link>` | Fails: no service worker, and Tailwind and the fonts load from the network. With the page already loaded, a game can be set up and started offline |
 | 6 | UI languages offered in the picker | 2 (fa, en) | Count of buttons in the language picker (`screens/IntroScreen.tsx`) | 9 (fa, en, nl, de, fr, ar, tr, pl, uk) |
 
 ## Decisions (2026-12-04)
