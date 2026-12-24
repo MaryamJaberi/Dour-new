@@ -61,7 +61,7 @@ export interface ExtraUITranslations {
   pwaBannerTitle: string;
   pwaBannerSubtitle: string;
   pwaInstallBtn: string;
-  pwaStoreSoon: string;
+  storeNote: string;
   // Daily Challenge
   dailyChallengeTitle: string;
   dailyChallengePlay: string;
@@ -107,6 +107,7 @@ export interface ExtraUITranslations {
   copyShareBtn: string;
   noCustomPacks: string;
   minWordsPackError: string;
+  packTrimmedNote: string;
   // PlayerNameScreen & SeatingConfirmScreen
   playerPlaceholder: string;
   seatingGuideTitle: string;
@@ -175,12 +176,10 @@ export interface ExtraUITranslations {
   chromeStep1: string;
   chromeStep2: string;
   chromeStep3: string;
-  androidStoreSoon: string;
   safariHowTo: string;
   safariStep1: string;
   safariStep2: string;
   safariStep3: string;
-  iosStoreSoon: string;
   offlineBadge: string;
   lightweightBadge: string;
   gotItClose: string;
@@ -204,7 +203,7 @@ export const EXTRA_UI_TRANSLATIONS: Record<Language, ExtraUITranslations> = {
     pwaBannerTitle: "📲 نصب روی موبایل (Android & iOS)",
     pwaBannerSubtitle: "افزودن به صفحه اصلی • اجرای آفلاین",
     pwaInstallBtn: "نصب / افزودن",
-    pwaStoreSoon: "نسخه اندروید و iOS به‌زودی در استورها (هم‌اکنون قابل افزودن به صفحه اصلی)",
+    storeNote: "نسخهٔ فروشگاهی هنوز منتشر نشده است. از مرورگر به صفحهٔ اصلی اضافه‌اش کنید.",
     dailyChallengeTitle: "چالش روزانه",
     dailyChallengePlay: "شروع چالش امروز",
     dailyChallengeDone: "انجام شد!",
@@ -247,6 +246,7 @@ export const EXTRA_UI_TRANSLATIONS: Record<Language, ExtraUITranslations> = {
     copyShareBtn: "کپی کد اشتراک",
     noCustomPacks: "هنوز بسته اختصاصی نساخته‌اید.",
     minWordsPackError: "لطفاً عنوان و حداقل ۳ کلمه وارد کنید.",
+    packTrimmedNote: "فقط {n} واژهٔ اول ذخیره شد. هر بسته حداکثر {n} واژه جا دارد.",
     playerPlaceholder: "بازیکن {n}",
     seatingGuideTitle: "چیدمان دور میز",
     seatingGuideTip: "🎯 هم‌تیمی‌ها دقیقاً روبروی هم می‌نشینند! چرخش نوبت ساعت‌گرد است.",
@@ -320,12 +320,10 @@ export const EXTRA_UI_TRANSLATIONS: Record<Language, ExtraUITranslations> = {
     chromeStep1: "در بالای مرورگر، روی منوی سه نقطه (⋮) ضربه بزنید.",
     chromeStep2: "گزینه «افزودن به صفحه اصلی» (Add to Home screen) یا «نصب برنامه» را انتخاب کنید.",
     chromeStep3: "نام بازی را تایید کنید تا آیکون بازی به صفحه اصلی گوشی اضافه شود.",
-    androidStoreSoon: "🚀 نسخه بومی اندروید (APK، کافه‌بازار و گوگل‌پلی) به‌زودی منتشر می‌شود!",
     safariHowTo: "نحوه افزودن در سافاری آیفون (Safari):",
     safariStep1: "در نوار پایین مرورگر سافاری روی دکمه Share (اشتراک‌گذاری ⎋) بزنید.",
     safariStep2: "منو را کمی پایین بکشید و گزینه «Add to Home Screen» (افزودن به صفحه اصلی ➕) را انتخاب کنید.",
     safariStep3: "در بالا سمت راست روی «Add» بزنید. حالا بازی تمام‌صفحه و پرسرعت اجرا می‌شود!",
-    iosStoreSoon: "🍏 نسخه رسمی iOS (سیب‌اپ و اپ‌استور) به‌زودی در دسترس خواهد بود!",
     offlineBadge: "آفلاین و بدون مصرف نت",
     lightweightBadge: "کم‌حجم و بدون تبلیغات",
     gotItClose: "متوجه شدم، بستن"
@@ -347,7 +345,7 @@ export const EXTRA_UI_TRANSLATIONS: Record<Language, ExtraUITranslations> = {
     pwaBannerTitle: "📲 Mobile App & PWA",
     pwaBannerSubtitle: "Add to Home Screen • Fast & Offline",
     pwaInstallBtn: "Install / Add",
-    pwaStoreSoon: "Android & iOS native apps coming soon (Add to Home Screen ready!)",
+    storeNote: "Not in the app stores yet. Add it to your home screen from the browser.",
     dailyChallengeTitle: "Daily Challenge",
     dailyChallengePlay: "Play Today's Pack",
     dailyChallengeDone: "Completed!",
@@ -390,6 +388,7 @@ export const EXTRA_UI_TRANSLATIONS: Record<Language, ExtraUITranslations> = {
     copyShareBtn: "Copy Share Code",
     noCustomPacks: "No custom packs yet. Create one!",
     minWordsPackError: "Enter a title and at least 3 words.",
+    packTrimmedNote: "Only the first {n} words were saved. A pack holds up to {n} words.",
     playerPlaceholder: "Player {n}",
     seatingGuideTitle: "Table Seating Guide",
     seatingGuideTip: "🎯 Teammates sit directly opposite each other! Rotation is clockwise.",
@@ -463,12 +462,10 @@ export const EXTRA_UI_TRANSLATIONS: Record<Language, ExtraUITranslations> = {
     chromeStep1: "Tap the 3-dot menu (⋮) in the top corner of Chrome.",
     chromeStep2: "Choose \"Add to Home screen\" or \"Install App\".",
     chromeStep3: "Confirm to add the icon directly to your phone screen.",
-    androidStoreSoon: "🚀 Native Android App (Play Store & Direct APK) coming soon!",
     safariHowTo: "How to Add in iPhone Safari:",
     safariStep1: "Tap the Share icon (⎋) at the bottom toolbar in Safari.",
     safariStep2: "Scroll down and tap \"Add to Home Screen\" (➕).",
     safariStep3: "Tap \"Add\" in the top-right corner. The app will launch fullscreen!",
-    iosStoreSoon: "🍏 Native iOS App on the App Store coming soon!",
     offlineBadge: "Works 100% Offline",
     lightweightBadge: "Lightweight & Safe",
     gotItClose: "Got it, Close"
@@ -490,7 +487,7 @@ export const EXTRA_UI_TRANSLATIONS: Record<Language, ExtraUITranslations> = {
     pwaBannerTitle: "📲 Mobiele App & PWA",
     pwaBannerSubtitle: "Toevoegen aan startscherm • Offline",
     pwaInstallBtn: "Installeren",
-    pwaStoreSoon: "Android- & iOS-apps binnenkort beschikbaar (nu al toe te voegen!)",
+    storeNote: "Nog niet in de appstores. Voeg het via de browser toe aan je startscherm.",
     dailyChallengeTitle: "Dagelijkse Uitdaging",
     dailyChallengePlay: "Speel Vandaag",
     dailyChallengeDone: "Voltooid!",
@@ -533,6 +530,7 @@ export const EXTRA_UI_TRANSLATIONS: Record<Language, ExtraUITranslations> = {
     copyShareBtn: "Kopieer Code",
     noCustomPacks: "Nog geen eigen pakketten.",
     minWordsPackError: "Vul een titel en minstens 3 woorden in.",
+    packTrimmedNote: "Alleen de eerste {n} woorden zijn opgeslagen. Een pakket bevat maximaal {n} woorden.",
     playerPlaceholder: "Speler {n}",
     seatingGuideTitle: "Tafelopstelling",
     seatingGuideTip: "🎯 Teamgenoten zitten recht tegenover elkaar! Beurten gaan met de klok mee.",
@@ -606,12 +604,10 @@ export const EXTRA_UI_TRANSLATIONS: Record<Language, ExtraUITranslations> = {
     chromeStep1: "Tik op het menu met 3 puntjes (⋮) rechtsboven in Chrome.",
     chromeStep2: "Kies \"Toevoegen aan startscherm\" of \"App installeren\".",
     chromeStep3: "Bevestig om het icoon op je startscherm te zetten.",
-    androidStoreSoon: "🚀 Android-app binnenkort in de Play Store!",
     safariHowTo: "Toevoegen in iPhone Safari:",
     safariStep1: "Tik op het Deel-icoon (⎋) onderaan in Safari.",
     safariStep2: "Scroll omlaag en tik op \"Zet op beginscherm\" (➕).",
     safariStep3: "Tik rechtsboven op \"Voeg toe\" om fullscreen te spelen!",
-    iosStoreSoon: "🍏 Officiële iOS-app binnenkort in de App Store!",
     offlineBadge: "Werkt 100% Offline",
     lightweightBadge: "Licht & Veilig",
     gotItClose: "Begrepen, Sluiten"
@@ -633,7 +629,7 @@ export const EXTRA_UI_TRANSLATIONS: Record<Language, ExtraUITranslations> = {
     pwaBannerTitle: "📲 Mobile App & PWA",
     pwaBannerSubtitle: "Zum Startbildschirm • Offline spielbar",
     pwaInstallBtn: "Installieren",
-    pwaStoreSoon: "Android- & iOS-Apps folgen bald (jetzt schon installierbar!)",
+    storeNote: "Noch nicht in den App-Stores. Über den Browser zum Startbildschirm hinzufügen.",
     dailyChallengeTitle: "Tägliche Challenge",
     dailyChallengePlay: "Heute spielen",
     dailyChallengeDone: "Geschafft!",
@@ -676,6 +672,7 @@ export const EXTRA_UI_TRANSLATIONS: Record<Language, ExtraUITranslations> = {
     copyShareBtn: "Code kopieren",
     noCustomPacks: "Noch keine eigenen Pakete.",
     minWordsPackError: "Bitte Titel und mindestens 3 Wörter eingeben.",
+    packTrimmedNote: "Nur die ersten {n} Wörter wurden gespeichert. Ein Paket fasst höchstens {n} Wörter.",
     playerPlaceholder: "Spieler {n}",
     seatingGuideTitle: "Sitzordnung am Tisch",
     seatingGuideTip: "🎯 Teamkollegen sitzen sich gegenüber! Gespielt wird im Uhrzeigersinn.",
@@ -749,12 +746,10 @@ export const EXTRA_UI_TRANSLATIONS: Record<Language, ExtraUITranslations> = {
     chromeStep1: "Tippe oben in Chrome auf das Drei-Punkte-Menü (⋮).",
     chromeStep2: "Wähle \"Zum Startbildschirm hinzufügen\" oder \"App installieren\".",
     chromeStep3: "Bestätige, um das Symbol auf dem Startbildschirm abzulegen.",
-    androidStoreSoon: "🚀 Native Android-App bald im Play Store!",
     safariHowTo: "In iPhone Safari hinzufügen:",
     safariStep1: "Tippe unten in Safari auf das Teilen-Symbol (⎋).",
     safariStep2: "Scrolle nach unten und wähle \"Zum Home-Bildschirm\" (➕).",
     safariStep3: "Tippe oben rechts auf \"Hinzufügen\" für Vollbildmodus!",
-    iosStoreSoon: "🍏 Offizielle iOS-App bald im App Store!",
     offlineBadge: "100% Offline nutzbar",
     lightweightBadge: "Leicht & Sicher",
     gotItClose: "Verstanden, Schließen"
@@ -776,7 +771,7 @@ export const EXTRA_UI_TRANSLATIONS: Record<Language, ExtraUITranslations> = {
     pwaBannerTitle: "📲 App Mobile & PWA",
     pwaBannerSubtitle: "Ajouter à l'écran d'accueil • Hors ligne",
     pwaInstallBtn: "Installer",
-    pwaStoreSoon: "Apps Android & iOS bientôt disponibles (ajout à l'écran prêt !)",
+    storeNote: "Pas encore dans les stores. Ajoutez-le à l'écran d'accueil depuis le navigateur.",
     dailyChallengeTitle: "Défi du Jour",
     dailyChallengePlay: "Jouer le défi",
     dailyChallengeDone: "Terminé !",
@@ -819,6 +814,7 @@ export const EXTRA_UI_TRANSLATIONS: Record<Language, ExtraUITranslations> = {
     copyShareBtn: "Copier le code",
     noCustomPacks: "Aucun pack personnalisé pour l'instant.",
     minWordsPackError: "Entrez un titre et au moins 3 mots.",
+    packTrimmedNote: "Seuls les {n} premiers mots ont été enregistrés. Un paquet contient {n} mots au maximum.",
     playerPlaceholder: "Joueur {n}",
     seatingGuideTitle: "Plan de Table",
     seatingGuideTip: "🎯 Les coéquipiers sont face à face ! Les tours tournent dans le sens horaire.",
@@ -892,12 +888,10 @@ export const EXTRA_UI_TRANSLATIONS: Record<Language, ExtraUITranslations> = {
     chromeStep1: "Touchez le menu à 3 points (⋮) en haut de Chrome.",
     chromeStep2: "Choisissez « Ajouter à l'écran d'accueil » ou « Installer ».",
     chromeStep3: "Confirmez pour placer l'icône sur votre écran.",
-    androidStoreSoon: "🚀 App Android native bientôt sur Play Store !",
     safariHowTo: "Ajouter sur Safari iPhone :",
     safariStep1: "Touchez l'icône Partager (⎋) en bas de Safari.",
     safariStep2: "Faites défiler et touchez « Sur l'écran d'accueil » (➕).",
     safariStep3: "Touchez « Ajouter » en haut à droite pour le plein écran !",
-    iosStoreSoon: "🍏 App iOS native bientôt sur l'App Store !",
     offlineBadge: "100% Hors ligne",
     lightweightBadge: "Léger & Sûr",
     gotItClose: "Compris, Fermer"
@@ -919,7 +913,7 @@ export const EXTRA_UI_TRANSLATIONS: Record<Language, ExtraUITranslations> = {
     pwaBannerTitle: "📲 تثبيت على الهاتف (PWA)",
     pwaBannerSubtitle: "إضافة للشاشة الرئيسية • يعمل بدون إنترنت",
     pwaInstallBtn: "تثبيت / إضافة",
-    pwaStoreSoon: "تطبيقات Android و iOS قريباً في المتاجر (متاح الآن للشاشة الرئيسية!)",
+    storeNote: "غير متاحة بعد في المتاجر. أضفها إلى الشاشة الرئيسية من المتصفح.",
     dailyChallengeTitle: "التحدي اليومي",
     dailyChallengePlay: "العب تحدي اليوم",
     dailyChallengeDone: "مكتمل!",
@@ -962,6 +956,7 @@ export const EXTRA_UI_TRANSLATIONS: Record<Language, ExtraUITranslations> = {
     copyShareBtn: "نسخ كود المشاركة",
     noCustomPacks: "لا توجد حزم مخصصة بعد.",
     minWordsPackError: "أدخل عنواناً و٣ كلمات على الأقل.",
+    packTrimmedNote: "حُفظت أول {n} كلمة فقط. تتسع الحزمة لـ {n} كلمة كحد أقصى.",
     playerPlaceholder: "لاعب {n}",
     seatingGuideTitle: "ترتيب الجلوس حول الطاولة",
     seatingGuideTip: "🎯 يجلس أعضاء الفريق الواحد مقابل بعضهم! الأدوار باتجاه عقارب الساعة.",
@@ -1035,12 +1030,10 @@ export const EXTRA_UI_TRANSLATIONS: Record<Language, ExtraUITranslations> = {
     chromeStep1: "اضغط على قائمة النقاط الثلاث (⋮) أعلى المتصفح.",
     chromeStep2: "اختر «الإضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».",
     chromeStep3: "أكّد الإضافة ليظهر الرمز على شاشة هاتفك.",
-    androidStoreSoon: "🚀 تطبيق أندرويد الأصلي قريباً على المتجر!",
     safariHowTo: "كيفية الإضافة في سفاري آيفون (Safari):",
     safariStep1: "اضغط على زر المشاركة (⎋) في شريط سفاري السفلي.",
     safariStep2: "مرّر للأسفل واختر «إضافة إلى الشاشة الرئيسية» (➕).",
     safariStep3: "اضغط «إضافة» بالأعلى لتعمل اللعبة بملء الشاشة!",
-    iosStoreSoon: "🍏 تطبيق iOS الرسمي قريباً على App Store!",
     offlineBadge: "يعمل ١٠٠٪ بدون نت",
     lightweightBadge: "خفيف وآمن",
     gotItClose: "فهمت، إغلاق"
@@ -1062,7 +1055,7 @@ export const EXTRA_UI_TRANSLATIONS: Record<Language, ExtraUITranslations> = {
     pwaBannerTitle: "📲 Mobil Uygulama & PWA",
     pwaBannerSubtitle: "Ana Ekrana Ekle • Çevrimdışı Oyna",
     pwaInstallBtn: "Yükle / Ekle",
-    pwaStoreSoon: "Android ve iOS uygulamaları yakında mağazalarda (şimdi eklenebilir!)",
+    storeNote: "Henüz mağazalarda yok. Tarayıcıdan ana ekrana ekleyin.",
     dailyChallengeTitle: "Günlük Meydan Okuma",
     dailyChallengePlay: "Bugünü Oyna",
     dailyChallengeDone: "Tamamlandı!",
@@ -1105,6 +1098,7 @@ export const EXTRA_UI_TRANSLATIONS: Record<Language, ExtraUITranslations> = {
     copyShareBtn: "Kodu Kopyala",
     noCustomPacks: "Henüz özel paketin yok.",
     minWordsPackError: "Başlık ve en az 3 kelime girin.",
+    packTrimmedNote: "Yalnızca ilk {n} kelime kaydedildi. Bir paket en fazla {n} kelime alır.",
     playerPlaceholder: "Oyuncu {n}",
     seatingGuideTitle: "Masa Oturma Düzeni",
     seatingGuideTip: "🎯 Takım arkadaşları tam karşılıklı oturur! Sıra saat yönünde döner.",
@@ -1178,12 +1172,10 @@ export const EXTRA_UI_TRANSLATIONS: Record<Language, ExtraUITranslations> = {
     chromeStep1: "Chrome'un üst köşesindeki üç nokta (⋮) menüsüne dokunun.",
     chromeStep2: "\"Ana ekrana ekle\" veya \"Uygulamayı yükle\" seçeneğini seçin.",
     chromeStep3: "Onaylayarak simgeyi ana ekranınıza ekleyin.",
-    androidStoreSoon: "🚀 Android uygulaması yakında Play Store'da!",
     safariHowTo: "iPhone Safari'de Nasıl Eklenir:",
     safariStep1: "Safari alt çubuğundaki Paylaş (⎋) simgesine dokunun.",
     safariStep2: "Aşağı kaydırıp \"Ana Ekrana Ekle\" (➕) seçeneğine dokunun.",
     safariStep3: "Sağ üstten \"Ekle\"ye dokunun, tam ekran oynayın!",
-    iosStoreSoon: "🍏 Resmi iOS uygulaması yakında App Store'da!",
     offlineBadge: "%100 Çevrimdışı",
     lightweightBadge: "Hafif & Güvenli",
     gotItClose: "Anladım, Kapat"
@@ -1205,7 +1197,7 @@ export const EXTRA_UI_TRANSLATIONS: Record<Language, ExtraUITranslations> = {
     pwaBannerTitle: "📲 Aplikacja Mobilna & PWA",
     pwaBannerSubtitle: "Dodaj do ekranu głównego • Offline",
     pwaInstallBtn: "Zainstaluj",
-    pwaStoreSoon: "Aplikacje Android i iOS wkrótce w sklepach (gotowe jako PWA!)",
+    storeNote: "Jeszcze nie ma w sklepach. Dodaj do ekranu głównego z przeglądarki.",
     dailyChallengeTitle: "Wyzwanie Dnia",
     dailyChallengePlay: "Zagraj dziś",
     dailyChallengeDone: "Ukończono!",
@@ -1248,6 +1240,7 @@ export const EXTRA_UI_TRANSLATIONS: Record<Language, ExtraUITranslations> = {
     copyShareBtn: "Kopiuj kod",
     noCustomPacks: "Brak własnych zestawów.",
     minWordsPackError: "Podaj tytuł i co najmniej 3 hasła.",
+    packTrimmedNote: "Zapisano tylko pierwsze {n} słów. Pakiet mieści najwyżej {n} słów.",
     playerPlaceholder: "Gracz {n}",
     seatingGuideTitle: "Układ przy Stole",
     seatingGuideTip: "🎯 Partnerzy siedzą naprzeciwko siebie! Tury idą zgodnie z ruchem wskazówek zegara.",
@@ -1321,12 +1314,10 @@ export const EXTRA_UI_TRANSLATIONS: Record<Language, ExtraUITranslations> = {
     chromeStep1: "Kliknij menu z trzema kropkami (⋮) w rogu Chrome.",
     chromeStep2: "Wybierz \"Dodaj do ekranu głównego\" lub \"Zainstaluj\".",
     chromeStep3: "Potwierdź, aby dodać ikonę na ekran główny.",
-    androidStoreSoon: "🚀 Aplikacja Android wkrótce w Google Play!",
     safariHowTo: "Jak dodać w Safari na iPhone:",
     safariStep1: "Kliknij ikonę Udostępnij (⎋) na dolnym pasku Safari.",
     safariStep2: "Przewiń w dół i kliknij \"Do ekranu początkowego\" (➕).",
     safariStep3: "Kliknij \"Dodaj\" w prawym górnym rogu!",
-    iosStoreSoon: "🍏 Oficjalna aplikacja iOS wkrótce w App Store!",
     offlineBadge: "Działa 100% Offline",
     lightweightBadge: "Lekka i Bezpieczna",
     gotItClose: "Rozumiem, Zamknij"
@@ -1348,7 +1339,7 @@ export const EXTRA_UI_TRANSLATIONS: Record<Language, ExtraUITranslations> = {
     pwaBannerTitle: "📲 Мобільний додаток & PWA",
     pwaBannerSubtitle: "На головний екран • Офлайн",
     pwaInstallBtn: "Встановити",
-    pwaStoreSoon: "Додатки Android та iOS скоро у магазинах (вже працює як PWA!)",
+    storeNote: "Ще немає в магазинах. Додайте на головний екран із браузера.",
     dailyChallengeTitle: "Щоденний Виклик",
     dailyChallengePlay: "Грати сьогодні",
     dailyChallengeDone: "Виконано!",
@@ -1391,6 +1382,7 @@ export const EXTRA_UI_TRANSLATIONS: Record<Language, ExtraUITranslations> = {
     copyShareBtn: "Копіювати код",
     noCustomPacks: "Ще немає власних наборів.",
     minWordsPackError: "Введіть назву та щонайменше 3 слова.",
+    packTrimmedNote: "Збережено лише перші {n} слів. Набір вміщує щонайбільше {n} слів.",
     playerPlaceholder: "Гравець {n}",
     seatingGuideTitle: "Розсадка за Столом",
     seatingGuideTip: "🎯 Партнери сидять навпроти! Ходи переходять за годинниковою стрілкою.",
@@ -1464,12 +1456,10 @@ export const EXTRA_UI_TRANSLATIONS: Record<Language, ExtraUITranslations> = {
     chromeStep1: "Натисніть меню з трьома крапками (⋮) у кутку Chrome.",
     chromeStep2: "Оберіть «Додати на головний екран» або «Встановити».",
     chromeStep3: "Підтвердіть, щоб додати іконку на головний екран.",
-    androidStoreSoon: "🚀 Додаток Android скоро в Google Play!",
     safariHowTo: "Як додати в Safari на iPhone:",
     safariStep1: "Натисніть значок Поділитися (⎋) внизу Safari.",
     safariStep2: "Прокрутіть вниз і натисніть «На початковий екран» (➕).",
     safariStep3: "Натисніть «Додати» у верхньому правому куті!",
-    iosStoreSoon: "🍏 Офіційний додаток iOS скоро в App Store!",
     offlineBadge: "Працює 100% Офлайн",
     lightweightBadge: "Легкий і Безпечний",
     gotItClose: "Зрозуміло, Закрити"

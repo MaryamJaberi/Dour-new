@@ -1,10 +1,12 @@
 import {
   AchievementId,
+  ActiveGameSnapshot,
   CustomWordPack,
   DailyChallengeRecord,
   DifficultyLevel,
   GameHistoryEntry,
   GameSettings,
+  GameStatus,
   Language,
   PlayerProfileStats,
   UserAggregateStats,
@@ -35,12 +37,26 @@ const KEYS = {
   PLAYER_PROFILES: 'dour_db_player_profiles_v2',
   WORD_MEMORY: 'dour_db_word_memory_v2',
   DAILY_CHALLENGES: 'dour_db_daily_challenges_v2',
-  SYNC_QUEUE: 'dour_db_sync_queue_v2'
+  SYNC_QUEUE: 'dour_db_sync_queue_v2',
+  ACTIVE_GAME: 'dour_db_active_game_v1'
 } as const;
 
 // Which account the data on this device belongs to, and where another account's data waits
 const LOCAL_OWNER_KEY = 'dour_db_local_owner';
 const archiveKey = (userId: string) => `dour_db_archive_${userId}`;
+
+// Longest pack the game keeps, and the longest it shares
+export const MAX_PACK_WORDS = 200;
+
+// An unfinished game older than this is not offered again
+const ACTIVE_GAME_MAX_AGE_MS = 12 * 60 * 60 * 1000;
+const RESUMABLE_STATUSES: GameStatus[] = [
+  GameStatus.ActiveTurn,
+  GameStatus.Paused,
+  GameStatus.PassPhone,
+  GameStatus.RoundEnded,
+  GameStatus.TeamEliminated
+];
 
 export interface AchievementMeta {
   id: AchievementId;
@@ -133,7 +149,7 @@ export function encodeCustomPackToken(pack: Pick<CustomWordPack, 'title' | 'lang
     t: pack.title.trim().slice(0, 40),
     l: pack.language,
     d: pack.difficulty,
-    w: pack.words.map(w => w.trim()).filter(Boolean).slice(0, 100)
+    w: pack.words.map(w => w.trim()).filter(Boolean).slice(0, MAX_PACK_WORDS)
   });
   const bytes = new TextEncoder().encode(payload);
   let binary = '';
@@ -160,7 +176,7 @@ export function decodeCustomPackToken(token: string): Omit<CustomWordPack, 'id' 
       title: decoded.t.trim().slice(0, 40),
       language: decoded.l as Language,
       difficulty: validDiff,
-      words: decoded.w.map((w: unknown) => String(w).trim()).filter(Boolean).slice(0, 100)
+      words: decoded.w.map((w: unknown) => String(w).trim()).filter(Boolean).slice(0, MAX_PACK_WORDS)
     };
   } catch {
     return null;
@@ -172,6 +188,18 @@ export function getDateKey(date = new Date()): string {
   const m = String(date.getMonth() + 1).padStart(2, '0');
   const d = String(date.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
+}
+
+function getPreviousDateKey(dateKey: string): string {
+  const day = new Date(`${dateKey}T12:00:00`);
+  day.setDate(day.getDate() - 1);
+  return getDateKey(day);
+}
+
+/** The streak as of today: it is over once a whole day has been missed. */
+export function getCurrentDailyStreak(stats: UserAggregateStats, today = getDateKey()): number {
+  const last = stats.lastDailyDateKey;
+  return last && last >= getPreviousDateKey(today) ? stats.dailyStreak : 0;
 }
 
 export function computeDailySeed(dateKey: string): number {
@@ -235,6 +263,28 @@ class LocalFirstDatabase {
     stats.xp += meta?.xpReward || 50;
     stats.level = calculateLevelFromXp(stats.xp);
     newlyUnlocked.push(id);
+  }
+
+  // ---- GAME IN PROGRESS ----
+  saveActiveGame(snapshot: ActiveGameSnapshot): void {
+    safeWriteJSON(KEYS.ACTIVE_GAME, snapshot);
+  }
+
+  getActiveGame(): ActiveGameSnapshot | null {
+    const saved = safeReadJSON<ActiveGameSnapshot | null>(KEYS.ACTIVE_GAME, null);
+    const usable =
+      saved &&
+      Date.now() - saved.savedAt < ACTIVE_GAME_MAX_AGE_MS &&
+      RESUMABLE_STATUSES.includes(saved.status) &&
+      Array.isArray(saved.teams) &&
+      Array.isArray(saved.players) &&
+      Array.isArray(saved.sessionWords) &&
+      Boolean(saved.players[saved.activePlayerIndex]);
+    return usable ? saved : null;
+  }
+
+  clearActiveGame(): void {
+    localStorage.removeItem(KEYS.ACTIVE_GAME);
   }
 
   // ---- MATCH HISTORY ----
@@ -305,11 +355,9 @@ class LocalFirstDatabase {
     if (enriched.mode === 'daily') {
       const dateKey = enriched.dailyDateKey || getDateKey();
       const record = this.completeDailyChallenge(dateKey, enriched.wordsGuessed || 0, userId);
-      if (stats.lastDailyDateKey !== dateKey) {
-        const yesterday = new Date();
-        yesterday.setDate(yesterday.getDate() - 1);
-        const yesterdayKey = getDateKey(yesterday);
-        stats.dailyStreak = stats.lastDailyDateKey === yesterdayKey ? stats.dailyStreak + 1 : 1;
+      // Counted from the day of the challenge, which may end after midnight
+      if (!stats.lastDailyDateKey || dateKey > stats.lastDailyDateKey) {
+        stats.dailyStreak = stats.lastDailyDateKey === getPreviousDateKey(dateKey) ? stats.dailyStreak + 1 : 1;
         stats.lastDailyDateKey = dateKey;
       }
       this.unlockAchievement(stats, 'daily_hero', newlyUnlocked);
@@ -392,7 +440,7 @@ class LocalFirstDatabase {
     input: { title: string; description?: string; language: Language; difficulty: WordDifficulty; words: string[] },
     userId?: string | null
   ): { pack: CustomWordPack; newlyUnlocked: AchievementId[] } {
-    const cleanedWords = Array.from(new Set(input.words.map(w => w.trim()).filter(Boolean))).slice(0, 200);
+    const cleanedWords = Array.from(new Set(input.words.map(w => w.trim()).filter(Boolean))).slice(0, MAX_PACK_WORDS);
     const now = new Date().toISOString();
     const id = `pack_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     const pack: CustomWordPack = {
@@ -609,14 +657,23 @@ class LocalFirstDatabase {
         if (!mergedAchievements.has(a.id)) mergedAchievements.set(a.id, a);
       });
       const mergedLanguages = Array.from(new Set([...localStats.languagesPlayed, ...(cloudStats.languagesPlayed || [])]));
+      // The streak and its last day belong together: take them from whichever side played last
+      const localDay = localStats.lastDailyDateKey || '';
+      const cloudDay = cloudStats.lastDailyDateKey || '';
+      const latestStreak =
+        localDay === cloudDay
+          ? Math.max(localStats.dailyStreak, cloudStats.dailyStreak || 0)
+          : localDay > cloudDay
+            ? localStats.dailyStreak
+            : cloudStats.dailyStreak || 0;
       const mergedXp = Math.max(localStats.xp, cloudStats.xp || 0);
       const merged: UserAggregateStats = {
         totalGamesPlayed: Math.max(localStats.totalGamesPlayed, cloudStats.totalGamesPlayed || 0),
         totalWordsGuessed: Math.max(localStats.totalWordsGuessed, cloudStats.totalWordsGuessed || 0),
         totalWordsSwapped: Math.max(localStats.totalWordsSwapped, cloudStats.totalWordsSwapped || 0),
         languagesPlayed: mergedLanguages,
-        dailyStreak: Math.max(localStats.dailyStreak, cloudStats.dailyStreak || 0),
-        lastDailyDateKey: localStats.lastDailyDateKey || cloudStats.lastDailyDateKey,
+        dailyStreak: latestStreak,
+        ...(localDay || cloudDay ? { lastDailyDateKey: localDay > cloudDay ? localDay : cloudDay } : {}),
         xp: mergedXp,
         level: calculateLevelFromXp(mergedXp),
         unlockedAchievements: Array.from(mergedAchievements.values())

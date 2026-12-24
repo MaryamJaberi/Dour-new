@@ -4,7 +4,7 @@ import { CATEGORIES } from '../constants';
 import { WORD_BANK } from '../words';
 import { TRANSLATIONS } from '../translations';
 import { formatTemplate, isRTLLanguage } from '../i18n';
-import { dbRepo, encodeCustomPackToken } from '../database';
+import { dbRepo, encodeCustomPackToken, MAX_PACK_WORDS } from '../database';
 import { getCloudUser } from '../firebase';
 import { TeamMascot } from '../components/Mascots';
 import { NeonCategoryIcon } from '../components/NeonIcons';
@@ -100,6 +100,7 @@ const CategoryScreen: React.FC<Props> = ({ settings, onSave, onNext, onBack, onO
       setFeedbackMsg(t.minWordsPackError);
       return;
     }
+    const wasTrimmed = new Set(wordsList).size > MAX_PACK_WORDS;
     const { pack } = dbRepo.createCustomPack(
       {
         title: newTitle,
@@ -117,7 +118,7 @@ const CategoryScreen: React.FC<Props> = ({ settings, onSave, onNext, onBack, onO
     setNewTitle('');
     setNewWords('');
     setShowCreateForm(false);
-    setFeedbackMsg(null);
+    setFeedbackMsg(wasTrimmed ? formatTemplate(t.packTrimmedNote, { n: MAX_PACK_WORDS }) : null);
     sound.playCorrect();
   };
 
@@ -137,12 +138,11 @@ const CategoryScreen: React.FC<Props> = ({ settings, onSave, onNext, onBack, onO
     sound.playClick();
     const token = encodeCustomPackToken(pack);
     try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(token);
-      }
+      await navigator.clipboard.writeText(token);
       setFeedbackMsg(t.copiedShareToken);
       setTimeout(() => setFeedbackMsg(null), 2000);
     } catch {
+      // No clipboard access: show the text so it can be copied by hand
       setFeedbackMsg(token);
     }
   };
@@ -285,7 +285,7 @@ const CategoryScreen: React.FC<Props> = ({ settings, onSave, onNext, onBack, onO
           </div>
 
           {feedbackMsg && (
-            <div className="p-2 bg-[#FFE600] border-2 border-[#241442] rounded-xl text-[11px] font-black text-[#1a0833] text-center">
+            <div className="p-2 bg-[#FFE600] border-2 border-[#241442] rounded-xl text-[11px] font-black text-[#1a0833] text-center select-text break-all max-h-32 overflow-y-auto">
               {feedbackMsg}
             </div>
           )}
@@ -396,7 +396,7 @@ const CategoryScreen: React.FC<Props> = ({ settings, onSave, onNext, onBack, onO
                     <div className="min-w-0">
                       <div className="text-xs font-black text-[#1a0833] truncate">{pack.title}</div>
                       <div className="text-[10px] font-bold text-slate-600">
-                        {formatTemplate(t.wordsCountBadge, { n: pack.words.length })} • {pack.shareCode}
+                        {formatTemplate(t.wordsCountBadge, { n: pack.words.length })}
                       </div>
                     </div>
                   </button>

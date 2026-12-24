@@ -179,7 +179,7 @@ export const InstallPromptModal: React.FC<Props> = ({
                   <Zap size={15} color="#FFE600" fill="#FFE600" />
                 </div>
                 <div className="text-[10px] text-[#1a0833] font-black leading-tight">
-                  <span>{t.androidStoreSoon}</span>
+                  <span>{t.storeNote}</span>
                 </div>
               </div>
             </div>
@@ -210,7 +210,7 @@ export const InstallPromptModal: React.FC<Props> = ({
                   <Apple size={15} color="#00F0FF" />
                 </div>
                 <div className="text-[10px] text-[#1a0833] font-black leading-tight">
-                  <span>{t.iosStoreSoon}</span>
+                  <span>{t.storeNote}</span>
                 </div>
               </div>
             </div>

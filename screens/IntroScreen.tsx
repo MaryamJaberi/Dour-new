@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Language } from '../types';
 import { TRANSLATIONS, NATIVE_LANGUAGE_NAMES } from '../translations';
 import { SUPPORTED_LANGUAGES, formatTemplate, isRTLLanguage } from '../i18n';
-import { dbRepo, getDailyChallengeForDate } from '../database';
+import { dbRepo, getCurrentDailyStreak, getDailyChallengeForDate } from '../database';
 import { TeamMascot } from '../components/Mascots';
 import { sound } from '../soundManager';
 import { onCloudUserChanged, signInWithGoogle, logOut } from '../firebase';
@@ -89,6 +89,7 @@ const IntroScreen: React.FC<Props> = ({
   }, []);
 
   const isRTL = isRTLLanguage(language);
+  const dailyStreak = getCurrentDailyStreak(stats);
 
   const handleMascotClick = () => {
     sound.playCorrect();
@@ -176,7 +177,7 @@ const IntroScreen: React.FC<Props> = ({
 
           <div className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-[#FFE600] text-[#1a0833] text-[9.5px] font-black uppercase rounded-md tracking-wider mb-1 shadow-[1px_1px_0px_0px_#241442]">
             <Zap size={11} color="#1a0833" fill="#1a0833" />
-            <span>PARTY & CO</span>
+            <span>PARTY GAME</span>
           </div>
 
           <h1 className="text-4xl sm:text-5xl font-black mb-1.5 font-display tracking-tight text-white drop-shadow-[3px_3px_0px_#FF007F] leading-tight">
@@ -270,10 +271,10 @@ const IntroScreen: React.FC<Props> = ({
               </div>
             </div>
             <div className="flex items-center gap-1 shrink-0">
-              {stats.dailyStreak > 0 && (
+              {dailyStreak > 0 && (
                 <span className="px-1.5 py-0.5 bg-[#FF007F] text-white text-[9.5px] font-black rounded-lg border border-[#241442] flex items-center gap-0.5">
                   <Flame size={10} />
-                  {formatTemplate(t.dailyStreakLabel, { n: stats.dailyStreak })}
+                  {formatTemplate(t.dailyStreakLabel, { n: dailyStreak })}
                 </span>
               )}
               <span className="px-2 py-1 bg-[#241442] text-[#39FF14] text-[10px] font-black rounded-xl">
@@ -350,7 +351,7 @@ const IntroScreen: React.FC<Props> = ({
 
               <div className="text-[9px] text-[#00F0FF] bg-[#241442]/90 px-2 py-0.5 rounded-lg border border-[#00F0FF]/30 flex items-center justify-center gap-1 font-bold">
                 <Zap size={10} color="#00F0FF" fill="#00F0FF" />
-                <span>{t.pwaStoreSoon}</span>
+                <span>{t.storeNote}</span>
               </div>
             </div>
           )}
@@ -360,7 +361,7 @@ const IntroScreen: React.FC<Props> = ({
       {/* Footer Tag */}
       <div className="mt-1 px-3 py-0.5 bg-[#241442] text-[#00F0FF] text-[9.5px] font-mono tracking-widest rounded-full border border-[#00F0FF]/30 flex items-center gap-1 shrink-0">
         <Zap size={11} color="#00F0FF" fill="#00F0FF" />
-        <span>PARTY & CO • SHOCK EDITION</span>
+        <span>DOUR • PARTY GAME</span>
       </div>
       <a
         href="./privacy-policy.html"

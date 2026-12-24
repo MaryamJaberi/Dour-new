@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { GameSettings, GameStatus, Team, Player, GameHistoryEntry, TeamColor, GameMode, WordDifficulty } from '../types';
+import { GameSettings, GameStatus, Team, Player, GameHistoryEntry, TeamColor, GameMode, WordDifficulty, SessionWordItem } from '../types';
 import { COLORS_MAP } from '../constants';
 import { TRANSLATIONS } from '../translations';
 import { formatLocalizedDate, formatTemplate, isRTLLanguage } from '../i18n';
@@ -26,8 +26,7 @@ import {
 
 interface UndoSnapshot {
   activePlayerIndex: number;
-  word: string;
-  difficulty: WordDifficulty;
+  word: SessionWordItem;
   roundTimer: number;
   teams: Team[];
 }
@@ -48,8 +47,9 @@ interface Props {
   setRoundTimer: (t: number) => void;
   currentWord: string;
   currentWordDifficulty?: WordDifficulty;
-  setCurrentWord?: (w: string) => void;
-  setCurrentWordDifficulty?: (d: WordDifficulty) => void;
+  currentWordId?: string;
+  onRestoreWord?: (w: SessionWordItem) => void;
+  wordsSwapped?: number;
   swapCooldown: number;
   onGetNextWord: (outcome?: 'guessed' | 'swapped') => void;
   onResume: () => void;
@@ -77,8 +77,9 @@ const GameplayScreen: React.FC<Props> = ({
   setRoundTimer,
   currentWord,
   currentWordDifficulty = 'easy',
-  setCurrentWord,
-  setCurrentWordDifficulty,
+  currentWordId = '',
+  onRestoreWord,
+  wordsSwapped = 0,
   swapCooldown,
   onGetNextWord,
   onResume,
@@ -99,15 +100,11 @@ const GameplayScreen: React.FC<Props> = ({
   const undoIntervalRef = useRef<number | null>(null);
 
   // Match telemetry
-  const [wordsGuessedCount, setWordsGuessedCount] = useState(0);
-  const [wordsSwappedCount, setWordsSwappedCount] = useState(0);
+  const wordsGuessedCount = teams.reduce((sum, tm) => sum + (tm.wordsGuessed || 0), 0);
 
   // Turn Change Flash Banner
   const [turnFlash, setTurnFlash] = useState<{ playerName: string; teamColor: string } | null>(null);
   const turnFlashTimeoutRef = useRef<number | null>(null);
-
-  // Elimination message state
-  const [eliminatedTeamName, setEliminatedTeamName] = useState<string>('');
 
   // Audio countdown tracking
   const lastSecondRef = useRef<number>(-1);
@@ -205,7 +202,6 @@ const GameplayScreen: React.FC<Props> = ({
     const currentPlayer = players[activePlayerIndex];
     const snapshotTeams: Team[] = JSON.parse(JSON.stringify(teams));
 
-    setWordsGuessedCount(c => c + 1);
     if (currentPlayer) {
       setTeams(prev =>
         prev.map(tm =>
@@ -233,8 +229,7 @@ const GameplayScreen: React.FC<Props> = ({
 
     setUndoSnapshot({
       activePlayerIndex,
-      word: currentWord,
-      difficulty: currentWordDifficulty,
+      word: { id: currentWordId, text: currentWord, difficulty: currentWordDifficulty },
       roundTimer,
       teams: snapshotTeams
     });
@@ -262,9 +257,7 @@ const GameplayScreen: React.FC<Props> = ({
     setActivePlayerIndex(undoSnapshot.activePlayerIndex);
     setTeams(undoSnapshot.teams);
     setRoundTimer(undoSnapshot.roundTimer);
-    if (setCurrentWord) setCurrentWord(undoSnapshot.word);
-    if (setCurrentWordDifficulty) setCurrentWordDifficulty(undoSnapshot.difficulty);
-    setWordsGuessedCount(c => Math.max(0, c - 1));
+    onRestoreWord?.(undoSnapshot.word);
 
     setUndoSnapshot(null);
     setUndoTimeLeft(0);
@@ -274,11 +267,15 @@ const GameplayScreen: React.FC<Props> = ({
   const handleSwapWord = () => {
     if (swapCooldown > 0 || gameStatus !== GameStatus.ActiveTurn) return;
     sound.playSwap();
-    setWordsSwappedCount(c => c + 1);
     onGetNextWord('swapped');
   };
 
   const handleRoundEnd = () => {
+    // A guess from this round can no longer be undone
+    if (undoIntervalRef.current) clearInterval(undoIntervalRef.current);
+    setUndoSnapshot(null);
+    setUndoTimeLeft(0);
+
     const losingPlayer = players[activePlayerIndex] || players[0];
     const losingTeamId = losingPlayer ? losingPlayer.teamId : 0;
     const losingTeam = teams.find(tm => tm.id === losingTeamId) || teams[0];
@@ -315,7 +312,6 @@ const GameplayScreen: React.FC<Props> = ({
     }
 
     if (isNowEliminated && losingTeam) {
-      setEliminatedTeamName(t.teamNames[losingTeam.color] || losingTeam.color);
       setGameStatus(GameStatus.TeamEliminated);
     } else {
       setGameStatus(GameStatus.RoundEnded);
@@ -378,14 +374,14 @@ const GameplayScreen: React.FC<Props> = ({
         roundDuration: settings.roundDuration,
         categories: settings.selectedCategories,
         wordsGuessed: wordsGuessedCount,
-        wordsSwapped: wordsSwappedCount,
+        wordsSwapped,
         mode: gameMode,
         dailyDateKey
       };
 
       onFinish(historyEntry);
     }
-  }, [gameStatus, teams, players, language, onFinish, settings, wordsGuessedCount, wordsSwappedCount, gameMode, dailyDateKey]);
+  }, [gameStatus, teams, players, language, onFinish, settings, wordsGuessedCount, wordsSwapped, gameMode, dailyDateKey]);
 
   const handleStartNextRound = () => {
     sound.playStartGame();
@@ -831,7 +827,7 @@ const GameplayScreen: React.FC<Props> = ({
       {gameStatus === GameStatus.TeamEliminated && (
         <Modal
           title={t.teamEliminatedTitle}
-          body={formatTemplate(t.teamEliminatedBody, { name: eliminatedTeamName })}
+          body={formatTemplate(t.teamEliminatedBody, { name: activeTeam ? t.teamNames[activeTeam.color] : '' })}
           actions={[
             {
               label: t.continueMatchBtn,
