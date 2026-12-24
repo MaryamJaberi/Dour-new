@@ -6,7 +6,7 @@
 
 ## Dour (Turn)
 
-**Priority:** 4 · **Mode:** maintenance · **Progress:** █░░░░░░░░░ 9% (1/11 issues closed) · **Total effort:** 55 h
+**Priority:** 4 · **Mode:** maintenance · **Progress:** ███░░░░░░░ 27% (3/11 issues closed) · **Total effort:** 55 h
 
 **Direction.** Maintenance mode: keep the web/PWA party game bug-free for Persian and English players, make offline play real with a service worker, and narrow the UI to fa + en. Google Play is parked.
 
@@ -15,7 +15,7 @@
 | Milestone | Effort | Done | Progress |
 |---|---:|---:|---|
 | M1 — Safety net: CI on every PR | 11 h | 8 h | █████░░░░░ 50% (1/2) |
-| M2 — Offline for real | 20 h | 0 h | ░░░░░░░░░░ 0% (0/3) |
+| M2 — Offline for real | 20 h | 16 h | ███████░░░ 67% (2/3) |
 | M3 — Persian and English only | 13 h | 0 h | ░░░░░░░░░░ 0% (0/2) |
 | M4 — QA pass and honest docs | 11 h | 0 h | ░░░░░░░░░░ 0% (0/4) |
 
@@ -29,8 +29,8 @@ gantt
     Keep the automated test suite green (game logic… (8h) :done, dourM11, 0, 8
     Add a CI workflow that runs lint  test and buil… (3h) :dourM12, 8, 11
     section M2 Offline for real
-    Remove runtime CDN dependencies from index.html (8h) :dourM21, 11, 19
-    Add a service worker that caches the app shell … (8h) :dourM22, 19, 27
+    Remove runtime CDN dependencies from index.html (8h) :done, dourM21, 11, 19
+    Add a service worker that caches the app shell … (8h) :done, dourM22, 19, 27
     Add an automated offline check for the built si… (4h) :dourM23, 27, 31
     section M3 Persian and English only
     Hide the 7 extra languages from the UI and keep… (5h) :dourM31, 31, 36
@@ -45,14 +45,16 @@ gantt
 ### Done so far
 
 - Game shipped as a PWA on GitHub Pages; deploy.yml builds and deploys on every push to main
-- Automated suite: 175 tests in 7 files pass locally (npm test), npm run lint clean, npm run build OK
+- Automated suite: 196 tests in 9 files pass locally (npm test), npm run lint clean, npm run build OK
 - Android wrapper exists; the build workflow (android-build.yml) built it for the first time on 2026-12-24, unsigned and not yet tried on a phone; Play release parked. The Play Console app is io.github.maryamjaberi.dour (com.solonovate.dour is Dour: Language)
+- The bugs from the 2026-12-24 review are fixed (a refresh keeps the game, no words from unselected categories, daily challenge, help, undo, pack sharing)
+- The game opens and plays offline after one online visit; checked in a desktop browser, not yet on a real phone
 
 ### Next (unblocked)
 
 - `M1.2` [Add a CI workflow that runs lint, test and build on every pull request](https://github.com/MaryamJaberi/Dour-new/issues/10) — 3 h, claude
+- `M2.3` [Add an automated offline check for the built site](https://github.com/MaryamJaberi/Dour-new/issues/13) — 4 h, claude
 - `M4.1` [Add a QA results table for the 10 checklist scenarios](https://github.com/MaryamJaberi/Dour-new/issues/16) — 2 h, claude
-- `M4.4` [Confirm the Firebase web API key is restricted to the site's domains](https://github.com/MaryamJaberi/Dour-new/issues/19) — 1 h, maryam
 
 ### Blockers / waiting on Maryam
 
@@ -77,8 +79,8 @@ _The installed PWA starts cold in airplane mode and plays a full round; the buil
 
 | Task | Effort | Size | Owner | Depends on | State |
 |---|---:|:-:|:-:|---|:-:|
-| `M2.1` [Remove runtime CDN dependencies from index.html](https://github.com/MaryamJaberi/Dour-new/issues/11) | 8 h | M | claude | [Dour-new#10](https://github.com/MaryamJaberi/Dour-new/issues/10) | ⬜ |
-| `M2.2` [Add a service worker that caches the app shell for offline play](https://github.com/MaryamJaberi/Dour-new/issues/12) | 8 h | M | claude | [Dour-new#11](https://github.com/MaryamJaberi/Dour-new/issues/11) | ⬜ |
+| `M2.1` [Remove runtime CDN dependencies from index.html](https://github.com/MaryamJaberi/Dour-new/issues/11) | 8 h | M | claude | [Dour-new#10](https://github.com/MaryamJaberi/Dour-new/issues/10) | ✅ |
+| `M2.2` [Add a service worker that caches the app shell for offline play](https://github.com/MaryamJaberi/Dour-new/issues/12) | 8 h | M | claude | [Dour-new#11](https://github.com/MaryamJaberi/Dour-new/issues/11) | ✅ |
 | `M2.3` [Add an automated offline check for the built site](https://github.com/MaryamJaberi/Dour-new/issues/13) | 4 h | S | claude | [Dour-new#12](https://github.com/MaryamJaberi/Dour-new/issues/12) | ⬜ |
 
 ### M3 — Persian and English only
