@@ -46,7 +46,7 @@ gantt
 
 - Game shipped as a PWA on GitHub Pages; deploy.yml builds and deploys on every push to main
 - Automated suite: 175 tests in 7 files pass locally (npm test), npm run lint clean, npm run build OK
-- Android wrapper exists; the build workflow (android-build.yml) has never succeeded; Play release parked. The Play Console app is io.github.maryamjaberi.dour (com.solonovate.dour is Dour: Language)
+- Android wrapper exists; the build workflow (android-build.yml) built it for the first time on 2026-12-24, unsigned and not yet tried on a phone; Play release parked. The Play Console app is io.github.maryamjaberi.dour (com.solonovate.dour is Dour: Language)
 
 ### Next (unblocked)
 
