@@ -316,7 +316,7 @@ const USER_SUBCOLLECTIONS = ['matches', 'customPacks', 'playerProfiles', 'wordMe
 
 /**
  * Deletes everything this game stores in Firestore for the user. The Google sign-in record
- * itself is kept, because the same account is also used by Dour: Language.
+ * itself is kept, because the same account is also used by Dour: Language and Miz Khoda (Mafia).
  * Reads go to the server on purpose: a cached empty result must not look like success.
  */
 export const deleteAllCloudData = async (userId: string): Promise<void> => {

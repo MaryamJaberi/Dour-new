@@ -57,7 +57,7 @@ Found by reading the code; none is fixed here.
 - No private keys, keystores or `.env` files are committed (`.gitignore`, [SECURITY.md](SECURITY.md)).
 - `firebase-applet-config.json` holds the Firebase **web** config, which is public by design. Access is controlled by `firestore.rules`. Two things can only be checked in the consoles: that these rules are the ones deployed, and that the key is restricted to the site's domains.
 - Word packs are stored only under the player's own account and shared as text codes. `firestore.rules` has to be published by hand in the Firebase console; a merge does not do it.
-- Players can delete everything this game stores about them from History → Cloud. The Google sign-in record is kept, because the Firebase project's sign-in is shared with Dour: Language.
+- Players can delete everything this game stores about them from History → Cloud. The Google sign-in record is kept, because the Firebase project's sign-in is shared with Dour: Language and Miz Khoda (Mafia).
 - On a shared device, each account's local data is kept apart (`claimLocalData` in `database.ts`).
 - [The privacy policy](public/privacy-policy.html) describes what is stored and is linked from the home screen.
 - `vite.config.ts` would put `GEMINI_API_KEY` into the public bundle if it were set at build time. It is not set and nothing uses it. Do not set it. The Gemini capability in `metadata.json` is a leftover too.
