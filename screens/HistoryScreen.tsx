@@ -6,8 +6,9 @@ import { formatTemplate, isRTLLanguage } from '../i18n';
 import { ACHIEVEMENTS_CATALOG, dbRepo } from '../database';
 import { TeamMascot } from '../components/Mascots';
 import { sound } from '../soundManager';
-import { auth, fetchUserMatchHistory } from '../firebase';
-import { onAuthStateChanged, User } from 'firebase/auth';
+import { fetchUserMatchHistory, logOut, onCloudUserChanged } from '../firebase';
+import type { User } from 'firebase/auth';
+import Modal from '../components/Modal';
 import {
   Trophy,
   Crown,
@@ -20,29 +21,49 @@ import {
   Award,
   Medal,
   Zap,
-  Lock
+  Lock,
+  Trash2
 } from 'lucide-react';
 
 interface Props {
   language: Language;
   history: GameHistoryEntry[];
   onBack: () => void;
+  onDataDeleted?: () => void;
 }
 
-const HistoryScreen: React.FC<Props> = ({ language, history, onBack }) => {
+const HistoryScreen: React.FC<Props> = ({ language, history, onBack, onDataDeleted }) => {
   const t = TRANSLATIONS[language];
   const isRTL = isRTLLanguage(language);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [cloudHistory, setCloudHistory] = useState<GameHistoryEntry[]>([]);
   const [activeTab, setActiveTab] = useState<'local' | 'cloud' | 'leaderboard' | 'achievements'>('local');
   const [isLoadingCloud, setIsLoadingCloud] = useState(false);
+  const [deleteState, setDeleteState] = useState<'idle' | 'confirm' | 'busy' | 'error' | 'done'>('idle');
+
+  const handleDeleteData = async () => {
+    if (!currentUser || deleteState === 'busy') return;
+    setDeleteState('busy');
+    try {
+      await dbRepo.deleteAccountData(currentUser.uid);
+    } catch (error) {
+      console.error('Error deleting account data:', error);
+      setDeleteState('error');
+      return;
+    }
+    await logOut().catch(() => {});
+    setCloudHistory([]);
+    setActiveTab('local');
+    onDataDeleted?.();
+    setDeleteState('done');
+  };
 
   const stats = dbRepo.getStats();
   const leaderboard = dbRepo.getPlayerProfiles();
   const unlockedSet = new Set(stats.unlockedAchievements.map(a => a.id));
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+    const unsubscribe = onCloudUserChanged(async (user) => {
       setCurrentUser(user);
       if (user) {
         setIsLoadingCloud(true);
@@ -131,6 +152,15 @@ const HistoryScreen: React.FC<Props> = ({ language, history, onBack }) => {
 
       {/* Main Content Area */}
       <div className="min-h-0 flex-1 overflow-y-auto p-3.5 space-y-2.5 overscroll-contain">
+        {activeTab === 'cloud' && currentUser && (
+          <button
+            onClick={() => { sound.playClick(); setDeleteState('confirm'); }}
+            className="w-full py-2.5 rounded-xl border-2 border-[#241442] bg-white text-[#B00020] text-xs font-black flex items-center justify-center gap-1.5"
+          >
+            <Trash2 size={14} />
+            <span>{t.deleteDataBtn}</span>
+          </button>
+        )}
         {(activeTab === 'local' || activeTab === 'cloud') && (
           isLoadingCloud && activeTab === 'cloud' ? (
             <div className="flex flex-col items-center justify-center py-12 text-center space-y-2">
@@ -289,6 +319,28 @@ const HistoryScreen: React.FC<Props> = ({ language, history, onBack }) => {
           <span>{t.back}</span>
         </button>
       </div>
+
+      {deleteState === 'done' && (
+        <Modal
+          title={t.deleteDataBtn}
+          body={t.deleteDataDone}
+          actions={[{ label: t.gotItClose, onClick: () => setDeleteState('idle'), primary: true }]}
+        />
+      )}
+      {(deleteState === 'confirm' || deleteState === 'busy' || deleteState === 'error') && (
+        <Modal
+          title={t.deleteDataBtn}
+          body={deleteState === 'error' ? t.deleteDataError : t.deleteDataBody}
+          actions={
+            deleteState === 'busy'
+              ? [{ label: '…', onClick: () => {} }]
+              : [
+                  { label: t.deleteDataConfirm, onClick: handleDeleteData, danger: true },
+                  { label: t.cancelBtn, onClick: () => setDeleteState('idle') }
+                ]
+          }
+        />
+      )}
     </div>
   );
 };

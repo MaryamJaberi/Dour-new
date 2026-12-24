@@ -146,7 +146,7 @@
     },
     "/publicPacks/{shareCode}": {
       "schema": "CustomWordPack",
-      "description": "Publicly shareable word packs addressable by 6-character code"
+      "description": "Pack copies left by earlier versions. No longer written; readable and deletable only by their owner"
     }
   }
 }

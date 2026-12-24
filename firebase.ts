@@ -4,6 +4,7 @@ import {
   signInWithPopup,
   GoogleAuthProvider,
   signOut,
+  onAuthStateChanged,
   User
 } from 'firebase/auth';
 import {
@@ -14,7 +15,9 @@ import {
   deleteDoc,
   collection,
   getDocs,
+  getDocsFromServer,
   query,
+  where,
   orderBy,
   limit,
   serverTimestamp
@@ -41,12 +44,56 @@ googleProvider.setCustomParameters({ prompt: 'select_account' });
 // Initialize Firestore with specific databaseId from config
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId || '(default)');
 
+// The sign-in session is shared with other games on the same site, so being signed in
+// there must not start cloud sync here. Sync runs only for the account chosen in this game.
+const CLOUD_ACCOUNT_KEY = 'dour_cloud_uid';
+const cloudUserListeners = new Set<(user: User | null) => void>();
+
+const readCloudUid = (): string | null => {
+  try {
+    return localStorage.getItem(CLOUD_ACCOUNT_KEY);
+  } catch {
+    return null;
+  }
+};
+
+const setCloudUid = (uid: string | null): void => {
+  try {
+    if (uid) localStorage.setItem(CLOUD_ACCOUNT_KEY, uid);
+    else localStorage.removeItem(CLOUD_ACCOUNT_KEY);
+  } catch {
+    // Storage unavailable: cloud sync stays off
+  }
+};
+
+const toCloudUser = (user: User | null): User | null =>
+  user && !user.isAnonymous && readCloudUid() === user.uid ? user : null;
+
+const notifyCloudUser = (): void => {
+  const user = getCloudUser();
+  cloudUserListeners.forEach(listener => listener(user));
+};
+
+/** The signed-in user, only if they chose cloud sync in this game. */
+export const getCloudUser = (): User | null => toCloudUser(auth.currentUser);
+
+export const onCloudUserChanged = (listener: (user: User | null) => void): (() => void) => {
+  cloudUserListeners.add(listener);
+  const unsubscribe = onAuthStateChanged(auth, user => listener(toCloudUser(user)));
+  return () => {
+    cloudUserListeners.delete(listener);
+    unsubscribe();
+  };
+};
+
 // Sign In with Google
 export const signInWithGoogle = async (): Promise<User | null> => {
   try {
     const result = await signInWithPopup(auth, googleProvider);
     const user = result.user;
     if (user) {
+      setCloudUid(user.uid);
+      notifyCloudUser();
       const userRef = doc(db, 'users', user.uid);
       await setDoc(userRef, {
         uid: user.uid,
@@ -66,6 +113,9 @@ export const signInWithGoogle = async (): Promise<User | null> => {
 // Sign Out
 export const logOut = async (): Promise<void> => {
   try {
+    // Sync stops first, so it stays off even if signing out fails
+    setCloudUid(null);
+    notifyCloudUser();
     await signOut(auth);
   } catch (error) {
     console.error('Error signing out:', error);
@@ -208,10 +258,15 @@ export const saveCustomPackToCloud = async (userId: string, pack: CustomWordPack
 
 export const deleteCustomPackFromCloud = async (userId: string, packId: string) => {
   try {
-    const packRef = doc(db, 'users', userId, 'customPacks', packId);
-    await deleteDoc(packRef);
+    // Earlier versions kept a second copy of each pack in publicPacks; remove that too.
+    const copies = await getDocsFromServer(
+      query(collection(db, 'publicPacks'), where('ownerUid', '==', userId), where('id', '==', packId))
+    );
+    await Promise.all(copies.docs.map(copy => deleteDoc(copy.ref)));
+    await deleteDoc(doc(db, 'users', userId, 'customPacks', packId));
   } catch (error) {
     console.error('Error deleting custom pack from cloud:', error);
+    throw error;
   }
 };
 
@@ -230,30 +285,6 @@ export const fetchCustomPacksFromCloud = async (userId: string): Promise<CustomW
   } catch (error) {
     console.error('Error fetching custom packs:', error);
     return [];
-  }
-};
-
-// Publish & Fetch Public Shareable Pack by Code
-export const publishPackToCloud = async (userId: string, pack: CustomWordPack) => {
-  try {
-    const pubRef = doc(db, 'publicPacks', pack.shareCode);
-    await setDoc(pubRef, { ...pack, ownerUid: userId, publishedAt: serverTimestamp() }, { merge: true });
-  } catch (error) {
-    console.error('Error publishing public pack:', error);
-  }
-};
-
-export const fetchPublicPackByCode = async (shareCode: string): Promise<CustomWordPack | null> => {
-  try {
-    const pubRef = doc(db, 'publicPacks', shareCode.trim().toUpperCase());
-    const snap = await getDoc(pubRef);
-    if (snap.exists()) {
-      return snap.data() as CustomWordPack;
-    }
-    return null;
-  } catch (error) {
-    console.error('Error fetching public pack:', error);
-    return null;
   }
 };
 
@@ -279,4 +310,20 @@ export const saveDailyChallengeToCloud = async (userId: string, record: DailyCha
   } catch (error) {
     console.error('Error syncing daily challenge:', error);
   }
+};
+
+const USER_SUBCOLLECTIONS = ['matches', 'customPacks', 'playerProfiles', 'wordMemory', 'dailyChallenges'];
+
+/**
+ * Deletes everything this game stores in Firestore for the user. The Google sign-in record
+ * itself is kept, because the same account is also used by Dour: Language.
+ * Reads go to the server on purpose: a cached empty result must not look like success.
+ */
+export const deleteAllCloudData = async (userId: string): Promise<void> => {
+  const snapshots = await Promise.all([
+    getDocsFromServer(query(collection(db, 'publicPacks'), where('ownerUid', '==', userId))),
+    ...USER_SUBCOLLECTIONS.map(name => getDocsFromServer(collection(db, 'users', userId, name)))
+  ]);
+  await Promise.all(snapshots.flatMap(snapshot => snapshot.docs.map(item => deleteDoc(item.ref))));
+  await deleteDoc(doc(db, 'users', userId));
 };

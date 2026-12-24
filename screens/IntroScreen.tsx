@@ -5,8 +5,8 @@ import { SUPPORTED_LANGUAGES, formatTemplate, isRTLLanguage } from '../i18n';
 import { dbRepo, getDailyChallengeForDate } from '../database';
 import { TeamMascot } from '../components/Mascots';
 import { sound } from '../soundManager';
-import { auth, signInWithGoogle, logOut } from '../firebase';
-import { User, onAuthStateChanged } from 'firebase/auth';
+import { onCloudUserChanged, signInWithGoogle, logOut } from '../firebase';
+import type { User } from 'firebase/auth';
 import InstallPromptModal from '../components/InstallPromptModal';
 import {
   Gamepad2,
@@ -54,7 +54,7 @@ const IntroScreen: React.FC<Props> = ({
   const stats = dbRepo.getStats();
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    const unsubscribe = onCloudUserChanged((currentUser) => {
       setUser(currentUser);
     });
     return () => unsubscribe();
@@ -362,6 +362,14 @@ const IntroScreen: React.FC<Props> = ({
         <Zap size={11} color="#00F0FF" fill="#00F0FF" />
         <span>PARTY & CO • SHOCK EDITION</span>
       </div>
+      <a
+        href="./privacy-policy.html"
+        target="_blank"
+        rel="noopener"
+        className="mt-1 py-1 text-[11px] font-bold text-[#1a0833] underline shrink-0"
+      >
+        {t.privacyLink}
+      </a>
 
       <InstallPromptModal
         language={language}

@@ -5,7 +5,7 @@ import { WORD_BANK } from '../words';
 import { TRANSLATIONS } from '../translations';
 import { formatTemplate, isRTLLanguage } from '../i18n';
 import { dbRepo, encodeCustomPackToken } from '../database';
-import { auth } from '../firebase';
+import { getCloudUser } from '../firebase';
 import { TeamMascot } from '../components/Mascots';
 import { NeonCategoryIcon } from '../components/NeonIcons';
 import { sound } from '../soundManager';
@@ -107,7 +107,7 @@ const CategoryScreen: React.FC<Props> = ({ settings, onSave, onNext, onBack, onO
         difficulty: newDiff,
         words: wordsList
       },
-      auth.currentUser?.uid
+      getCloudUser()?.uid
     );
     setCustomPacks(dbRepo.getCustomPacks());
     onSave({
@@ -123,7 +123,7 @@ const CategoryScreen: React.FC<Props> = ({ settings, onSave, onNext, onBack, onO
 
   const handleDeletePack = (packId: string) => {
     sound.playClick();
-    const remaining = dbRepo.deleteCustomPack(packId, auth.currentUser?.uid);
+    const remaining = dbRepo.deleteCustomPack(packId, getCloudUser()?.uid);
     setCustomPacks(remaining);
     if (selectedCustomPackIds.includes(packId)) {
       onSave({
@@ -148,7 +148,7 @@ const CategoryScreen: React.FC<Props> = ({ settings, onSave, onNext, onBack, onO
   };
 
   const handleImportPack = () => {
-    const imported = dbRepo.importCustomPackFromToken(importToken, auth.currentUser?.uid);
+    const imported = dbRepo.importCustomPackFromToken(importToken, getCloudUser()?.uid);
     if (!imported) {
       setFeedbackMsg(t.importError);
       return;

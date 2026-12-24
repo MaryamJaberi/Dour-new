@@ -125,6 +125,8 @@ vi.mock('firebase/firestore', () => ({
   deleteDoc: vi.fn().mockResolvedValue(undefined),
   collection: vi.fn(),
   getDocs: vi.fn().mockResolvedValue([]),
+  getDocsFromServer: vi.fn().mockResolvedValue({ docs: [] }),
+  where: vi.fn(),
   query: vi.fn(),
   orderBy: vi.fn(),
   limit: vi.fn(),
