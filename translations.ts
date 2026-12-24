@@ -104,7 +104,7 @@ const BASE_TRANSLATIONS: Record<Language, any> = {
         {
           id: "setup",
           title: "Game Preparation (Setup)",
-          body: "Before starting:\n- Select the number of players.\n- Choose word difficulty level (Easy, Medium, Hard, or Mixed).\n- Specify the number of rounds (minimum 3).\n- Choose the duration of each round (minimum 90 seconds).\n- Select your preferred word categories.\n- Enter player names.\nAfter these steps, players are displayed on a circle, and partners are positioned opposite each other."
+          body: "Before starting:\n- Select the number of players.\n- Choose word difficulty level (Easy, Medium, Hard, or Mixed).\n- Specify the number of rounds (minimum 3).\n- Choose the duration of each round (minimum 60 seconds).\n- Select your preferred word categories.\n- Enter player names.\nAfter these steps, players are displayed on a circle, and partners are positioned opposite each other."
         },
         {
           id: "difficulty",
@@ -251,7 +251,7 @@ const BASE_TRANSLATIONS: Record<Language, any> = {
         {
           id: "setup",
           title: "آماده‌سازی بازی (ستاپ)",
-          body: "قبل از شروع بازی:\n- تعداد بازیکنان را انتخاب کنید.\n- سطح سختی کلمات (آسان، متوسط، سخت یا ترکیبی) را انتخاب کنید.\n- تعداد دورهای بازی را مشخص کنید (حداقل ۳ دور).\n- مدت زمان هر دور را انتخاب کنید (حداقل ۹۰ ثانیه).\n- دسته‌بندی‌های کلمات دلخواه را انتخاب کنید.\n- اسم بازیکنان را وارد کنید.\nپس از این مراحل، بازیکنان روی یک دایره نمایش داده می‌شوند و هم‌گروهی‌ها روبه‌روی هم قرار می‌گیرند."
+          body: "قبل از شروع بازی:\n- تعداد بازیکنان را انتخاب کنید.\n- سطح سختی کلمات (آسان، متوسط، سخت یا ترکیبی) را انتخاب کنید.\n- تعداد دورهای بازی را مشخص کنید (حداقل ۳ دور).\n- مدت زمان هر دور را انتخاب کنید (حداقل ۶۰ ثانیه).\n- دسته‌بندی‌های کلمات دلخواه را انتخاب کنید.\n- اسم بازیکنان را وارد کنید.\nپس از این مراحل، بازیکنان روی یک دایره نمایش داده می‌شوند و هم‌گروهی‌ها روبه‌روی هم قرار می‌گیرند."
         },
         {
           id: "difficulty",
@@ -398,7 +398,7 @@ const BASE_TRANSLATIONS: Record<Language, any> = {
         {
           id: "setup",
           title: "Voorbereiding (Setup)",
-          body: "Kies spelersaantal, rondes (min. 3), duur (min. 90s), categorieën en voer namen in. Partners worden automatisch tegenover elkaar geplaatst."
+          body: "Kies spelersaantal, rondes (min. 3), duur (min. 60s), categorieën en voer namen in. Partners worden automatisch tegenover elkaar geplaatst."
         },
         {
           id: "start",
@@ -540,7 +540,7 @@ const BASE_TRANSLATIONS: Record<Language, any> = {
         {
           id: "setup",
           title: "Vorbereitung (Setup)",
-          body: "Wähle Spieleranzahl, Runden (min. 3) und Dauer (min. 90 Sek.). Gib Namen ein und wähle Kategorien. Partner werden automatisch gegenüber platziert."
+          body: "Wähle Spieleranzahl, Runden (min. 3) und Dauer (min. 60 Sek.). Gib Namen ein und wähle Kategorien. Partner werden automatisch gegenüber platziert."
         },
         {
           id: "start",
@@ -682,7 +682,7 @@ const BASE_TRANSLATIONS: Record<Language, any> = {
         {
           id: "setup",
           title: "Préparation (Setup)",
-          body: "Choisissez le nombre de joueurs, de manches (min. 3) et la durée (min. 90s). Entrez les noms et les catégories."
+          body: "Choisissez le nombre de joueurs, de manches (min. 3) et la durée (min. 60s). Entrez les noms et les catégories."
         },
         {
           id: "start",
@@ -824,7 +824,7 @@ const BASE_TRANSLATIONS: Record<Language, any> = {
         {
           id: "setup",
           title: "الإعداد (Setup)",
-          body: "اختر عدد اللاعبين، الجولات (3 كحد أدنى)، والمدة (90ث كحد أدنى). أدخل الأسماء واختر الفئات."
+          body: "اختر عدد اللاعبين، الجولات (3 كحد أدنى)، والمدة (60ث كحد أدنى). أدخل الأسماء واختر الفئات."
         },
         {
           id: "start",
@@ -966,7 +966,7 @@ const BASE_TRANSLATIONS: Record<Language, any> = {
         {
           id: "setup",
           title: "Hazırlık (Setup)",
-          body: "Oyuncu sayısını, tur sayısını (min. 3) ve süreyi (min. 90 sn) seçin. İsimleri girin ve kategorileri belirleyin."
+          body: "Oyuncu sayısını, tur sayısını (min. 3) ve süreyi (min. 60 sn) seçin. İsimleri girin ve kategorileri belirleyin."
         },
         {
           id: "start",
@@ -1108,7 +1108,7 @@ const BASE_TRANSLATIONS: Record<Language, any> = {
         {
           id: "setup",
           title: "Przygotowanie (Setup)",
-          body: "Wybierz liczbę graczy, rund (min. 3), czas (min. 90 sek.), kategorie i wpisz imiona."
+          body: "Wybierz liczbę graczy, rund (min. 3), czas (min. 60 sek.), kategorie i wpisz imiona."
         },
         {
           id: "start",
@@ -1250,7 +1250,7 @@ const BASE_TRANSLATIONS: Record<Language, any> = {
         {
           id: "setup",
           title: "Налаштування (Setup)",
-          body: "Оберіть кількість гравців, раундів (мін. 3), тривалість (мін. 90с), категорії та введіть імена."
+          body: "Оберіть кількість гравців, раундів (мін. 3), тривалість (мін. 60с), категорії та введіть імена."
         },
         {
           id: "start",

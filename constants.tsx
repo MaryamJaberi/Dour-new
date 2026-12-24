@@ -35,7 +35,7 @@ export const COLORS_MAP: Record<TeamColor, { bg: string, text: string, hex: stri
   },
 };
 
-// High-Energy Party & Co SHOCK YOU! Color Palette (Lightened 2 Shades)
+// High-Energy Party Color Palette (Lightened 2 Shades)
 export const UI_COLORS = {
   shockPink: '#FF007F',        // Hot Pink / Magenta
   shockYellow: '#FFE600',      // Electric Yellow

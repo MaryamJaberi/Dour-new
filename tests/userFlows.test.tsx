@@ -257,7 +257,7 @@ describe('Complete End-to-End User Flow Tests', () => {
 
     // Verify PWA banner is rendered at the bottom of Intro
     expect(screen.getByText(/نصب روی موبایل/i)).toBeInTheDocument();
-    expect(screen.getByText(/نسخه اندروید و iOS به‌زودی در استورها/i)).toBeInTheDocument();
+    expect(screen.getByText(/نسخهٔ فروشگاهی هنوز منتشر نشده است/)).toBeInTheDocument();
 
     // Click Install / Add button to open modal
     const installBtn = screen.getByRole('button', { name: /نصب \/ افزودن/i });

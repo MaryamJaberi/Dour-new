@@ -42,6 +42,33 @@ export interface GameSettings {
   passPhoneScreenEnabled?: boolean;
 }
 
+export interface SessionWordItem {
+  id: string;
+  text: string;
+  difficulty: WordDifficulty;
+}
+
+/** A game in progress, kept on the device so that a page refresh does not lose it. */
+export interface ActiveGameSnapshot {
+  savedAt: number;
+  overrides: Partial<GameSettings>;
+  mode: GameMode;
+  dailyDateKey?: string;
+  status: GameStatus;
+  teams: Team[];
+  players: Player[];
+  currentRound: number;
+  activePlayerIndex: number;
+  roundTimer: number;
+  sessionWords: SessionWordItem[];
+  poolPointer: number;
+  currentWord: string;
+  currentWordId: string;
+  currentWordDifficulty: WordDifficulty;
+  swapCooldown: number;
+  wordsSwapped: number;
+}
+
 export interface GameHistoryEntry {
   id: string;
   date: string;

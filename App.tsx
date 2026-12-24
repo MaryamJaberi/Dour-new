@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { GameSettings, GameStatus, GameHistoryEntry, Team, Player, TeamColor, GameMode, WordDifficulty } from './types';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { GameSettings, GameStatus, GameHistoryEntry, Team, Player, TeamColor, GameMode, WordDifficulty, SessionWordItem } from './types';
 import { WORD_BANK } from './words';
 import { TRANSLATIONS } from './translations';
 import { formatTemplate, isRTLLanguage, syncDocumentLanguage } from './i18n';
@@ -14,12 +14,6 @@ import HistoryScreen from './screens/HistoryScreen';
 import HelpScreen from './screens/HelpScreen';
 import { sound } from './soundManager';
 import { getCloudUser, onCloudUserChanged, syncSettingsToCloud } from './firebase';
-
-interface SessionWordItem {
-  id: string;
-  text: string;
-  difficulty: WordDifficulty;
-}
 
 const DEFAULT_SETTINGS: GameSettings = {
   playerCount: 4,
@@ -36,39 +30,64 @@ const DEFAULT_SETTINGS: GameSettings = {
   bgmEnabled: true
 };
 
+// Choices that must not change while a game is running, whatever happens to the saved settings
+const freezeGameSettings = (s: GameSettings): Partial<GameSettings> => ({
+  playerCount: s.playerCount,
+  roundsCount: s.roundsCount,
+  roundDuration: s.roundDuration,
+  difficulty: s.difficulty,
+  selectedCategories: s.selectedCategories,
+  selectedCustomPackIds: s.selectedCustomPackIds,
+  playerNames: s.playerNames,
+  language: s.language,
+  passPhoneScreenEnabled: s.passPhoneScreenEnabled
+});
+
 const App: React.FC = () => {
-  const [currentScreen, setCurrentScreen] = useState<'INTRO' | 'SETUP' | 'CATEGORIES' | 'PLAYERS' | 'SEATING_CONFIRM' | 'GAME' | 'HISTORY' | 'HELP'>('INTRO');
+  // A game that was still running when the page was closed or refreshed
+  const [restored] = useState(() => dbRepo.getActiveGame());
+
+  const [currentScreen, setCurrentScreen] = useState<'INTRO' | 'SETUP' | 'CATEGORIES' | 'PLAYERS' | 'SEATING_CONFIRM' | 'GAME' | 'HISTORY' | 'HELP'>(restored ? 'GAME' : 'INTRO');
   const [prevScreen, setPrevScreen] = useState<'INTRO' | 'SETUP' | 'CATEGORIES' | 'PLAYERS' | 'SEATING_CONFIRM' | 'GAME' | 'HISTORY' | 'HELP'>('INTRO');
   const [activeHelpSection, setActiveHelpSection] = useState<string>('intro');
-  const [settings, setSettings] = useState<GameSettings>(DEFAULT_SETTINGS);
+  const [savedSettings, setSettings] = useState<GameSettings>(DEFAULT_SETTINGS);
+  // Values for this game only (daily challenge, running game); never written to the saved settings
+  const [gameOverrides, setGameOverrides] = useState<Partial<GameSettings> | null>(restored?.overrides ?? null);
+  const settings = useMemo<GameSettings>(
+    () => (gameOverrides ? { ...savedSettings, ...gameOverrides } : savedSettings),
+    [savedSettings, gameOverrides]
+  );
   const [history, setHistory] = useState<GameHistoryEntry[]>([]);
-  const [activeMode, setActiveMode] = useState<GameMode>('classic');
-  const [activeDailyDateKey, setActiveDailyDateKey] = useState<string | undefined>(undefined);
+  const [activeMode, setActiveMode] = useState<GameMode>(restored?.mode ?? 'classic');
+  const [activeDailyDateKey, setActiveDailyDateKey] = useState<string | undefined>(restored?.dailyDateKey);
 
   // Gameplay State
-  const [gameStatus, setGameStatus] = useState<GameStatus>(GameStatus.Setup);
-  const [teams, setTeams] = useState<Team[]>([]);
-  const [players, setPlayers] = useState<Player[]>([]);
-  const [currentRound, setCurrentRound] = useState(1);
-  const [activePlayerIndex, setActivePlayerIndex] = useState(0);
-  const [roundTimer, setRoundTimer] = useState(0);
+  const [gameStatus, setGameStatus] = useState<GameStatus>(() =>
+    !restored ? GameStatus.Setup : restored.status === GameStatus.ActiveTurn ? GameStatus.Paused : restored.status
+  );
+  const [teams, setTeams] = useState<Team[]>(restored?.teams ?? []);
+  const [players, setPlayers] = useState<Player[]>(restored?.players ?? []);
+  const [currentRound, setCurrentRound] = useState(restored?.currentRound ?? 1);
+  const [activePlayerIndex, setActivePlayerIndex] = useState(restored?.activePlayerIndex ?? 0);
+  const [roundTimer, setRoundTimer] = useState(restored?.roundTimer ?? 0);
+  const [wordsSwapped, setWordsSwapped] = useState(restored?.wordsSwapped ?? 0);
 
   // SESSION WORD POOL (supports built-in + custom word packs + anti-repeat memory)
-  const [sessionWords, setSessionWords] = useState<SessionWordItem[]>([]);
-  const [poolPointer, setPoolPointer] = useState(0);
-  const [currentWord, setCurrentWord] = useState('');
-  const [currentWordId, setCurrentWordId] = useState('');
-  const [currentWordDifficulty, setCurrentWordDifficulty] = useState<WordDifficulty>('easy');
-  const [swapCooldown, setSwapCooldown] = useState(20000);
+  const [sessionWords, setSessionWords] = useState<SessionWordItem[]>(restored?.sessionWords ?? []);
+  const [poolPointer, setPoolPointer] = useState(restored?.poolPointer ?? 0);
+  const [currentWord, setCurrentWord] = useState(restored?.currentWord ?? '');
+  const [currentWordId, setCurrentWordId] = useState(restored?.currentWordId ?? '');
+  const [currentWordDifficulty, setCurrentWordDifficulty] = useState<WordDifficulty>(restored?.currentWordDifficulty ?? 'easy');
+  const [swapCooldown, setSwapCooldown] = useState(restored?.swapCooldown ?? 20000);
   const [isPoolExhausted, setIsPoolExhausted] = useState(false);
 
   const timerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    const savedSettings = localStorage.getItem('dor_settings');
-    if (savedSettings) {
+    const storedSettings = localStorage.getItem('dor_settings');
+    if (storedSettings) {
       try {
-        const parsed = JSON.parse(savedSettings) || {};
+        const parsed = JSON.parse(storedSettings) || {};
         if (parsed.language === 'en-US') parsed.language = 'en';
         if (!(parsed.language in TRANSLATIONS)) delete parsed.language;
         setSettings(prev => ({ ...prev, ...parsed }));
@@ -129,7 +148,13 @@ const App: React.FC = () => {
     }
   }, [currentScreen]);
 
-  const saveSettings = (newSettings: GameSettings) => {
+  const saveSettings = (changed: GameSettings) => {
+    const newSettings = { ...changed };
+    if (gameOverrides) {
+      (Object.keys(gameOverrides) as (keyof GameSettings)[]).forEach(key => {
+        Object.assign(newSettings, { [key]: savedSettings[key] });
+      });
+    }
     setSettings(newSettings);
     localStorage.setItem('dor_settings', JSON.stringify(newSettings));
     const cloudUser = getCloudUser();
@@ -145,36 +170,46 @@ const App: React.FC = () => {
     if (outcome && currentWordId) {
       dbRepo.recordWordOutcome(currentWordId, outcome);
     }
-    setPoolPointer(currentPtr => {
-      let pool = sessionWords;
-      if (!pool || pool.length === 0) {
-        pool = WORD_BANK.map((w, idx) => ({
-          id: w.id || `w_${idx}`,
-          text: w.words[settings.language] || w.words.en,
-          difficulty: w.difficulty
-        }));
-      }
+    if (outcome === 'swapped') setWordsSwapped(c => c + 1);
 
-      let nextPtr = currentPtr;
-      if (nextPtr >= pool.length) {
-        const reshuffled = [...pool].sort(() => Math.random() - 0.5);
-        setSessionWords(reshuffled);
-        pool = reshuffled;
-        nextPtr = 0;
-      }
+    let pool = sessionWords;
+    if (!pool || pool.length === 0) {
+      pool = WORD_BANK.map((w, idx) => ({
+        id: w.id || `w_${idx}`,
+        text: w.words[settings.language] || w.words.en,
+        difficulty: w.difficulty
+      }));
+    }
 
-      const item = pool[nextPtr] || pool[0];
-      if (item) {
-        setCurrentWord(item.text);
-        setCurrentWordId(item.id);
-        setCurrentWordDifficulty(item.difficulty || 'easy');
-      }
+    let nextPtr = poolPointer;
+    if (nextPtr >= pool.length) {
+      const reshuffled = [...pool].sort(() => Math.random() - 0.5);
+      // The word just shown must not come straight back
+      if (reshuffled.length > 1 && reshuffled[0].id === currentWordId) reshuffled.push(reshuffled.shift()!);
+      setSessionWords(reshuffled);
+      pool = reshuffled;
+      nextPtr = 0;
+    }
 
-      setSwapCooldown(20000);
-      setIsPoolExhausted(false);
-      return nextPtr + 1;
-    });
-  }, [sessionWords, settings.language, currentWordId]);
+    const item = pool[nextPtr] || pool[0];
+    if (item) {
+      setCurrentWord(item.text);
+      setCurrentWordId(item.id);
+      setCurrentWordDifficulty(item.difficulty || 'easy');
+    }
+
+    setSwapCooldown(20000);
+    setIsPoolExhausted(false);
+    setPoolPointer(nextPtr + 1);
+  }, [sessionWords, poolPointer, settings.language, currentWordId]);
+
+  /** Puts a word back on screen after an undone guess; the word drawn meanwhile comes next. */
+  const restoreWord = (word: SessionWordItem) => {
+    setCurrentWord(word.text);
+    setCurrentWordId(word.id);
+    setCurrentWordDifficulty(word.difficulty);
+    setPoolPointer(ptr => Math.max(0, ptr - 1));
+  };
 
   /**
    * Builds the session word pool from selected categories + custom word packs,
@@ -182,39 +217,26 @@ const App: React.FC = () => {
    */
   const buildSessionPool = (cfg: GameSettings): SessionWordItem[] => {
     const targetDifficulty = cfg.difficulty || 'easy';
+    const selectedPackIds = cfg.selectedCustomPackIds || [];
+    const selectedPacks = dbRepo.getCustomPacks().filter(p => selectedPackIds.includes(p.id) && p.words.length > 0);
 
-    let relevantIndices = WORD_BANK
-      .map((w, i) => {
-        const catMatch = cfg.selectedCategories.includes(w.category);
-        const diffMatch = targetDifficulty === 'all' || w.difficulty === targetDifficulty;
-        return catMatch && diffMatch ? i : -1;
-      })
-      .filter(i => i !== -1);
+    const inCategories = WORD_BANK.map((_, i) => i).filter(i => cfg.selectedCategories.includes(WORD_BANK[i].category));
+    const exact = inCategories.filter(i => targetDifficulty === 'all' || WORD_BANK[i].difficulty === targetDifficulty);
 
-    if (relevantIndices.length < 25) {
-      const catIndices = WORD_BANK
-        .map((w, i) => (cfg.selectedCategories.includes(w.category) ? i : -1))
-        .filter(i => i !== -1);
-      relevantIndices = Array.from(new Set([...relevantIndices, ...catIndices]));
+    const unseenFirst = (indices: number[]) =>
+      dbRepo.prioritizeUnseenIndices(indices, idx => WORD_BANK[idx]?.id || `w_${idx}`);
+
+    // Exact matches come first. A small selection is topped up with other levels of the same
+    // categories, never with categories the players did not choose.
+    let orderedIndices = unseenFirst(exact);
+    if (exact.length < 25) {
+      orderedIndices = [...orderedIndices, ...unseenFirst(inCategories.filter(i => !exact.includes(i)))];
+    }
+    if (orderedIndices.length === 0 && selectedPacks.length === 0) {
+      orderedIndices = unseenFirst(WORD_BANK.map((_, i) => i));
     }
 
-    if (relevantIndices.length < 25) {
-      const diffIndices = WORD_BANK
-        .map((w, i) => (targetDifficulty === 'all' || w.difficulty === targetDifficulty ? i : -1))
-        .filter(i => i !== -1);
-      relevantIndices = Array.from(new Set([...relevantIndices, ...diffIndices]));
-    }
-
-    if (relevantIndices.length === 0) {
-      relevantIndices = WORD_BANK.map((_, i) => i);
-    }
-
-    const prioritizedIndices = dbRepo.prioritizeUnseenIndices(
-      relevantIndices,
-      idx => WORD_BANK[idx]?.id || `w_${idx}`
-    );
-
-    const builtInItems: SessionWordItem[] = prioritizedIndices.map(idx => {
+    const builtInItems: SessionWordItem[] = orderedIndices.map(idx => {
       const w = WORD_BANK[idx];
       return {
         id: w.id || `w_${idx}`,
@@ -224,22 +246,9 @@ const App: React.FC = () => {
     });
 
     // Mix in selected custom word packs (placed near the front so players see their own words!)
-    const selectedPackIds = cfg.selectedCustomPackIds || [];
-    const customItems: SessionWordItem[] = [];
-    if (selectedPackIds.length > 0) {
-      const allPacks = dbRepo.getCustomPacks();
-      allPacks
-        .filter(p => selectedPackIds.includes(p.id))
-        .forEach(pack => {
-          pack.words.forEach((word, wIdx) => {
-            customItems.push({
-              id: `${pack.id}_${wIdx}`,
-              text: word,
-              difficulty: pack.difficulty
-            });
-          });
-        });
-    }
+    const customItems: SessionWordItem[] = selectedPacks.flatMap(pack =>
+      pack.words.map((word, wIdx) => ({ id: `${pack.id}_${wIdx}`, text: word, difficulty: pack.difficulty }))
+    );
 
     if (customItems.length > 0) {
       const shuffledCustom = [...customItems].sort(() => Math.random() - 0.5);
@@ -294,6 +303,8 @@ const App: React.FC = () => {
     setCurrentRound(1);
     setActivePlayerIndex(0);
     setRoundTimer(cfg.roundDuration * 1000);
+    setWordsSwapped(0);
+    setSwapCooldown(20000);
 
     if (pool.length > 0) {
       setCurrentWord(pool[0].text);
@@ -311,22 +322,55 @@ const App: React.FC = () => {
    */
   const handleStartDailyChallenge = () => {
     const daily = getDailyChallengeForDate();
-    const dailySettings: GameSettings = {
-      ...settings,
+    setGameOverrides({
       selectedCategories: daily.categories,
       difficulty: daily.difficulty,
       selectedCustomPackIds: []
-    };
-    saveSettings(dailySettings);
+    });
     setActiveDailyDateKey(daily.dateKey);
     setActiveMode('daily');
     setCurrentScreen('PLAYERS');
   };
 
   const startConfirmedGame = () => {
+    setGameOverrides(freezeGameSettings(settings));
     setGameStatus(GameStatus.ActiveTurn);
     setCurrentScreen('GAME');
   };
+
+  const leaveGame = () => {
+    dbRepo.clearActiveGame();
+    setGameOverrides(null);
+    setGameStatus(GameStatus.Setup);
+    setCurrentScreen('INTRO');
+  };
+
+  // Keep the running game on the device: once a second, and at every change of turn, word or status
+  const gameIsOpen = currentScreen === 'GAME' || (currentScreen === 'HELP' && prevScreen === 'GAME');
+  const timerSecond = Math.ceil(roundTimer / 1000);
+  useEffect(() => {
+    if (!gameIsOpen || gameStatus === GameStatus.GameOver || players.length === 0) return;
+    dbRepo.saveActiveGame({
+      savedAt: Date.now(),
+      overrides: gameOverrides || {},
+      mode: activeMode,
+      dailyDateKey: activeDailyDateKey,
+      status: gameStatus,
+      teams,
+      players,
+      currentRound,
+      activePlayerIndex,
+      roundTimer,
+      sessionWords,
+      poolPointer,
+      currentWord,
+      currentWordId,
+      currentWordDifficulty,
+      swapCooldown,
+      wordsSwapped
+    });
+    // teams and the timer change 20 times a second; timerSecond stands in for them
+  }, [gameIsOpen, gameStatus, timerSecond, currentRound, activePlayerIndex, currentWordId, wordsSwapped, gameOverrides]);
 
   const handleResume = () => {
     getNextWord();
@@ -396,6 +440,7 @@ const App: React.FC = () => {
           language={settings.language}
           onLanguageChange={(l) => saveSettings({ ...settings, language: l })}
           onNext={() => {
+            setGameOverrides(null);
             setActiveMode('classic');
             setActiveDailyDateKey(undefined);
             setGameStatus(GameStatus.Setup);
@@ -435,7 +480,10 @@ const App: React.FC = () => {
           settings={settings}
           onSave={saveSettings}
           onStart={() => prepareGameSeating(settings, activeMode)}
-          onBack={() => setCurrentScreen(activeMode === 'daily' ? 'INTRO' : 'CATEGORIES')}
+          onBack={() => {
+            if (activeMode === 'daily') setGameOverrides(null);
+            setCurrentScreen(activeMode === 'daily' ? 'INTRO' : 'CATEGORIES');
+          }}
           onOpenHelp={() => openHelp('players')}
         />
       )}
@@ -470,8 +518,9 @@ const App: React.FC = () => {
           setRoundTimer={setRoundTimer}
           currentWord={currentWord}
           currentWordDifficulty={currentWordDifficulty}
-          setCurrentWord={setCurrentWord}
-          setCurrentWordDifficulty={setCurrentWordDifficulty}
+          currentWordId={currentWordId}
+          onRestoreWord={restoreWord}
+          wordsSwapped={wordsSwapped}
           swapCooldown={swapCooldown}
           onGetNextWord={getNextWord}
           onResume={handleResume}
@@ -480,9 +529,10 @@ const App: React.FC = () => {
           dailyDateKey={activeDailyDateKey}
           onFinish={(entry) => {
             const { history: updated } = dbRepo.recordMatch(entry, settings, getCloudUser()?.uid);
+            dbRepo.clearActiveGame();
             setHistory(updated);
           }}
-          onExit={() => { setGameStatus(GameStatus.Setup); setCurrentScreen('INTRO'); }}
+          onExit={leaveGame}
           onOpenHelp={() => openHelp('gameplay')}
         />
       )}

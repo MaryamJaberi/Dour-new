@@ -34,7 +34,7 @@ body {
   border-radius: 9999px;
 }
 
-/* High-Energy Party & Co SHOCK YOU! Memphis Canvas */
+/* High-Energy Party Memphis Canvas */
 .bg-pixel-grid {
   background-color: #faf6ff;
   background-image: 
@@ -73,7 +73,7 @@ body {
   filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.85));
 }
 
-/* Memphis Party & Co SHOCK YOU! 3D Cards - Lightened Border & Shadow (#241442) */
+/* Memphis Party 3D Cards - Lightened Border & Shadow (#241442) */
 .pixel-card {
   background: #ffffff;
   border: 3.5px solid #241442;
@@ -97,7 +97,7 @@ body {
   border-radius: 22px;
 }
 
-/* Party & Co Tactile 3D Buttons */
+/* Party Tactile 3D Buttons */
 .pixel-btn {
   display: inline-flex;
   align-items: center;
@@ -131,7 +131,7 @@ body {
   cursor: not-allowed;
 }
 
-/* Party & Co SHOCK YOU! Button Themes - AAA Contrast Enforced */
+/* Party Button Themes - AAA Contrast Enforced */
 .pixel-btn-pink {
   background: linear-gradient(180deg, #ff1493 0%, #ff007f 40%, #d8006b 100%);
   color: #ffffff;
