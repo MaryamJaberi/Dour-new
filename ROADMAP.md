@@ -57,7 +57,7 @@ gantt
 ### Blockers / waiting on Maryam
 
 - AI Studio bridge has never completed a run: AISTUDIO_SYNC_TOKEN must be checked or renewed by the owner
-- Which game owns the Google Play app ID com.solonovate.dour must be confirmed in Play Console by the owner
+- The app ID com.solonovate.dour belongs to Dour: Language (confirmed by the owner on 2026-12-24); this game needs its own ID before any Google Play release
 - Manual QA on a real Android phone and iPhone (airplane mode, PWA install, one full round with 4 people) needs the owner
 - Firebase web key referrer restriction must be checked in the Google Cloud console by the owner
 - `M4.2` [Run the manual QA pass on a real Android phone and iPhone](https://github.com/MaryamJaberi/Dour-new/issues/17)
