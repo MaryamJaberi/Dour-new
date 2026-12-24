@@ -1,4 +1,4 @@
-package com.solonovate.dour;
+package io.github.maryamjaberi.dour;
 
 import com.getcapacitor.BridgeActivity;
 
