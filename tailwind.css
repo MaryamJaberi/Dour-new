@@ -1,0 +1,4 @@
+/* Loaded after index.css, the same order the Tailwind CDN script used */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

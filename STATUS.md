@@ -20,6 +20,7 @@ The project is **live and in maintenance mode**: bug fixes and the work approved
 - **History, leaderboard, XP and 10 achievements**, stored in the browser (`database.ts`). The leaderboard's word count per player is the match total divided by the number of players, not a personal count.
 - **Optional Google sign-in**: starts only when the player signs in inside this game, even if they are already signed in to another game on the same site. Settings, stats, history and packs sync both ways. Leaderboard profiles and daily results are only uploaded.
 - **Sound and vibration**: 6 correct-guess melodies, a soft tick, an alarm in the last 5 seconds, music on the intro screen (`soundManager.ts`).
+- **Offline**: after one complete visit with a connection, the game opens and plays with no network. Checked on 2026-12-24 in a phone-sized desktop browser with the server switched off; not yet on a real phone. Styles and fonts are bundled, and a service worker keeps the files (`sw.template.js`, `offlinePlugin.ts`). The build stops if a page or stylesheet loads something from another site. Online visits get a new version straight away.
 - **Undo**: for 3 seconds after a correct guess, in fast mode only, until the round ends.
 - **Refresh**: a running game is kept on the device for 12 hours. After a refresh or a closed tab it opens again, paused.
 - **Small selections**: words of the chosen level come first, then other levels of the same categories. Words from other categories are never added.
@@ -27,7 +28,6 @@ The project is **live and in maintenance mode**: bug fixes and the work approved
 
 ## What Is Half-Done
 
-- **Offline**: with the page already loaded, the game can be set up and played without a connection (checked in a desktop browser). Opening it from scratch offline fails: there is no service worker, and Tailwind and the fonts come from the network (`index.html`, `index.css`). The `esm.sh` import map in `index.html` looks unused.
 - **Manual QA**: the 10 scenarios in [docs/project-brief.fa.md](docs/project-brief.fa.md) have no recorded result, and one full round with four real people is still to be played.
 - **Word review**: nobody has yet checked the list for unsuitable or too obscure entries.
 - **Pull request checks**: no workflow runs the tests on a pull request yet.
@@ -44,7 +44,7 @@ The project is **live and in maintenance mode**: bug fixes and the work approved
 
 ## Known Bugs
 
-The seven bugs listed here on 2026-12-24 were fixed the same day, except that the in-app text still promises offline play (see "Offline" above). Tests for the fixes are in `tests/bugFixes.test.tsx`.
+The seven bugs listed here on 2026-12-24 were fixed the same day. Tests for the fixes are in `tests/bugFixes.test.tsx`.
 
 ## Security and Privacy Notes
 
@@ -59,7 +59,7 @@ The seven bugs listed here on 2026-12-24 were fixed the same day, except that th
 ## Tech Stack
 
 - React 19, TypeScript 5.8, Vite 6 (`base: './'`)
-- Tailwind CSS from its CDN, plus `index.css`; icons from `lucide-react`
+- Tailwind CSS 3, compiled at build time, plus `index.css`; icons from `lucide-react`
 - Firebase 12 (Google sign-in, Firestore) for optional sync
 - Capacitor 8 for Android (`capacitor.config.ts`, `android/`)
 - Vitest 4, jsdom and Testing Library
