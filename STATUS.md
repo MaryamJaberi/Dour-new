@@ -29,7 +29,7 @@ The project is **live and in maintenance mode**: bug fixes and the work approved
 - **Manual QA**: the 10 scenarios in [docs/project-brief.fa.md](docs/project-brief.fa.md) have no recorded result, and one full round with four real people is still to be played.
 - **Word review**: nobody has yet checked the list for unsuitable or too obscure entries.
 - **Pull request checks**: no workflow runs the tests on a pull request yet.
-- **Google Play**: parked in GOALS.md. The Android workflow has never succeeded (13 of 13 runs failed). The likely cause is the use of `secrets` in a step's `if:` in `android-build.yml`, which GitHub does not allow. Which game owns the app ID `com.solonovate.dour` is also being confirmed; see [the guide](docs/play-store-guide.fa.md).
+- **Google Play**: parked in GOALS.md. The Android workflow has never built the app. Its file was invalid until 2026-12-24 (`secrets` used in a step's `if:`); that is fixed, but a full build has not been run yet. Which game owns the app ID `com.solonovate.dour` is also being confirmed; see [the guide](docs/play-store-guide.fa.md).
 
 ## Automation
 
@@ -38,7 +38,7 @@ The project is **live and in maintenance mode**: bug fixes and the work approved
 | Live copy at `/Dour/` (built by the site repo every six hours) | Up to date with `6c0613c` |
 | `deploy.yml` (this repo's own GitHub Pages) | Last two runs failed (4 and 9 December); last success 3 December |
 | `aistudio-sync.yml` (bridge to `Dour-studio`) | Switched on, but it has never succeeded: GitHub refuses the login at checkout, which points to a missing or expired `AISTUDIO_SYNC_TOKEN` |
-| `android-build.yml` | Never succeeded, see above |
+| `android-build.yml` | File fixed, no build run yet, see above |
 
 ## Known Bugs
 
