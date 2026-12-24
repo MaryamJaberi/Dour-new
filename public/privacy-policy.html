@@ -32,44 +32,66 @@
 <body>
   <main class="card">
     <h1>سیاست حفظ حریم خصوصی — بازی دور (Dour / Turn)</h1>
-    <p><strong>آخرین به‌روزرسانی:</strong> نوامبر ۲۰۲۶</p>
-    <p>بازی گروهی «دور» به حریم خصوصی کاربران احترام می‌گذارد و به صورت پیش‌فرض کاملاً آفلاین و بدون نیاز به ثبت‌نام کار می‌کند.</p>
+    <p><strong>آخرین به‌روزرسانی:</strong> ۲۴ دسامبر ۲۰۲۶</p>
+    <p>«دور» بدون حساب کاربری کامل بازی می‌شود. ورود با گوگل اختیاری است و فقط برای نگه‌داشتن سوابق در چند دستگاه است.</p>
 
-    <h2>۱. داده‌هایی که ذخیره می‌شوند</h2>
+    <h2>۱. اگر وارد حساب نشوید</h2>
+    <p>تنظیمات، نام بازیکنان، تاریخچهٔ مسابقه‌ها، جدول برترین‌ها، بسته‌های واژه و دستاوردها در حافظهٔ مرورگر یا برنامه روی دستگاه خودتان می‌ماند و برای ما فرستاده نمی‌شود.</p>
+
+    <h2>۲. اگر با گوگل وارد شوید</h2>
+    <p>این داده‌ها در سرویس Google Firebase (Authentication و Firestore) ذخیره می‌شوند:</p>
     <ul>
-      <li><strong>ذخیره‌سازی محلی روی دستگاه:</strong> تنظیمات بازی، نام بازیکنان واردشده در هر دور، تاریخچهٔ مسابقات، بسته‌های کلمهٔ اختصاصی و دستاوردها فقط در حافظهٔ محلی دستگاه شما (localStorage) ذخیره می‌شوند.</li>
-      <li><strong>ورود اختیاری با حساب گوگل (Firebase):</strong> در صورتی که کاربر به اختیار خود با حساب گوگل وارد شود، نام نمایشی، ایمیل، تصویر پروفایل و سوابق بازی برای همگام‌سازی ابری در سرویس Google Firebase (Authentication و Firestore) ذخیره می‌شود.</li>
+      <li>شناسهٔ حساب، نام نمایشی، ایمیل و نشانی عکس پروفایل شما، و زمان آخرین ورود و آخرین بازی</li>
+      <li>تنظیمات، آمار و دستاوردها، و نتیجهٔ چالش‌های روزانه</li>
+      <li>نتیجهٔ مسابقه‌ها به‌همراه نامی که برای هر بازیکن نوشته‌اید. مسابقه‌هایی که پیش از ورود بازی کرده‌اید و هنوز روی دستگاه در صف همگام‌سازی‌اند هم فرستاده می‌شوند.</li>
+      <li>بسته‌های واژه‌ای که ساخته یا وارد کرده‌اید</li>
+    </ul>
+    <p><strong>بسته‌های واژه خصوصی نیستند.</strong> بسته‌ای که هنگام ورود به حساب می‌سازید یا وارد می‌کنید، همراه با شناسهٔ حساب شما ممکن است برای دیگران هم قابل خواندن باشد، حتی بعد از حذف آن از فهرست خودتان. در بسته‌ها اطلاعات شخصی ننویسید.</p>
+    <p>برای بازیکنان دیگر می‌توانید به‌جای نام واقعی، نام مستعار بنویسید.</p>
+
+    <h2>۳. سرویس‌های بیرونی</h2>
+    <p>بازی تبلیغ و ابزار تحلیل رفتار ندارد و داده‌ای نمی‌فروشد. برای نمایش صفحه، میزبان سایت (GitHub Pages)، Tailwind CDN و Google Fonts نشانی IP و مشخصات مرورگر شما را دریافت می‌کنند. اگر با گوگل وارد شوید، Google و Firebase هم آن را دریافت می‌کنند.</p>
+
+    <h2>۴. حذف داده‌ها</h2>
+    <ul>
+      <li><strong>روی دستگاه:</strong> دادهٔ سایت یا برنامه را در تنظیمات مرورگر یا گوشی پاک کنید. در نسخهٔ وب، این کار دادهٔ بازی‌ها و صفحه‌های دیگر همین سایت (maryamjaberi.github.io) را هم پاک می‌کند.</li>
+      <li><strong>در حساب ابری:</strong> خروج از حساب، داده‌های ابری و دادهٔ روی دستگاه را حذف نمی‌کند. فعلاً دکمهٔ حذف حساب در بازی نیست. برای حذف کامل، از همان نشانی ایمیلی که با آن وارد شده‌اید، از راه زیر پیام خصوصی بدهید.</li>
     </ul>
 
-    <h2>۲. اشتراک‌گذاری و تبلیغات</h2>
-    <p>این برنامه هیچ تبلیغی نمایش نمی‌دهد، هیچ ابزار ردیابی شخص ثالث ندارد و اطلاعات کاربران را به هیچ شخص یا شرکتی نمی‌فروشد.</p>
-
-    <h2>۳. حذف داده‌ها</h2>
-    <p>کاربران می‌توانند هر زمان داده‌های محلی را با پاک کردن حافظهٔ برنامه حذف کنند یا برای حذف کامل داده‌های ابری حساب خود از طریق صفحهٔ مخزن پروژه در گیت‌هاب درخواست دهند.</p>
-
-    <h2>۴. تماس با توسعه‌دهنده</h2>
-    <p>توسعه‌دهنده: Maryam Jaberi — <a href="https://github.com/MaryamJaberi/Dour-new" target="_blank" rel="noopener">github.com/MaryamJaberi/Dour-new</a></p>
+    <h2>۵. تماس</h2>
+    <p>توسعه‌دهنده: Maryam Jaberi — <a href="https://maryamjaberi.github.io/fa/#contact" target="_blank" rel="noopener">بخش تماس سایت</a>. لطفاً درخواست حذف یا اطلاعات شخصی را در صفحهٔ عمومی گیت‌هاب ننویسید.</p>
   </main>
 
-  <section class="card ltr">
+  <section class="card ltr" lang="en" dir="ltr">
     <h1>Privacy Policy — Dour (Turn) Party Word Game</h1>
-    <p><strong>Last Updated:</strong> November 2026</p>
-    <p>Dour (Turn) respects your privacy. The game works 100% offline by default without requiring account registration.</p>
+    <p><strong>Last updated:</strong> 24 December 2026</p>
+    <p>Dour can be played in full without an account. Google sign-in is optional and is only for keeping your records across devices.</p>
 
-    <h2>1. Information Stored</h2>
+    <h2>1. If you do not sign in</h2>
+    <p>Settings, player names, match history, the leaderboard, word packs and achievements stay in the browser or app storage on your own device and are not sent to us.</p>
+
+    <h2>2. If you sign in with Google</h2>
+    <p>The following is stored in Google Firebase (Authentication and Firestore):</p>
     <ul>
-      <li><strong>Local Device Storage:</strong> Game settings, player names entered during play, match history, custom word packs, and achievements are stored locally on your device.</li>
-      <li><strong>Optional Google Sign-In (Firebase):</strong> If you optionally choose to sign in with Google to sync your match history and custom packs across devices, your Google display name, email address, profile photo URL, and game progress are securely stored using Google Firebase Authentication and Cloud Firestore.</li>
+      <li>Your account ID, display name, email address, profile photo URL, and the time of your last sign-in and last game</li>
+      <li>Settings, statistics, achievements and daily challenge results</li>
+      <li>Match results, including the name you typed for each player. Matches played before you signed in that are still waiting to sync on the device are sent too.</li>
+      <li>Word packs you create or import</li>
+    </ul>
+    <p><strong>Word packs are not private.</strong> A pack you create or import while signed in may be readable by other people, together with your account ID, even after you remove it from your own list. Do not put personal information in a pack.</p>
+    <p>You can type nicknames instead of real names for other players.</p>
+
+    <h2>3. Outside services</h2>
+    <p>Dour has no advertising or behaviour analytics and does not sell data. To show the page, the site host (GitHub Pages), the Tailwind CDN and Google Fonts receive your IP address and browser details. If you sign in with Google, Google and Firebase receive them too.</p>
+
+    <h2>4. Deleting your data</h2>
+    <ul>
+      <li><strong>On your device:</strong> clear the site or app data in your browser or phone settings. On the web version this also clears data from the other games and pages on the same site (maryamjaberi.github.io).</li>
+      <li><strong>In the cloud:</strong> signing out does not delete cloud data or the data on the device. The game has no delete-account button yet. To have everything deleted, send a private message through the contact below, from the email address you signed in with.</li>
     </ul>
 
-    <h2>2. Data Sharing & Advertising</h2>
-    <p>Dour contains no third-party advertisements, does not use behavioral tracking SDKs, and never sells or rents user data to third parties.</p>
-
-    <h2>3. Data Deletion</h2>
-    <p>You can clear local data anytime via your device app settings. To request deletion of cloud-synced Firebase data, please contact the developer via the repository below.</p>
-
-    <h2>4. Contact</h2>
-    <p>Developer: Maryam Jaberi — <a href="https://github.com/MaryamJaberi/Dour-new" target="_blank" rel="noopener">github.com/MaryamJaberi/Dour-new</a></p>
+    <h2>5. Contact</h2>
+    <p>Developer: Maryam Jaberi — <a href="https://maryamjaberi.github.io/#contact" target="_blank" rel="noopener">contact section of the site</a>. Please do not post deletion requests or personal details on the public GitHub page.</p>
   </section>
 </body>
 </html>

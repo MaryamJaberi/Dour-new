@@ -1,67 +1,83 @@
 # Project Status — Dour / Turn (`MaryamJaberi/Dour-new`)
 
-Last verified: 2026-12-04 (by reading the code and docs on `main` at `9c47da2`; tests were not re-run for this check)
+Last verified: 2026-12-24, against `main` at `6c0613c`, by reading the code, running the tests, type check and build, and opening the built site in a browser. Not tested on a real phone.
 
 ## What It Is
 
-A pass-the-phone party word-guessing game: players sit in a circle with teammates opposite each other, one phone goes around, and each team guesses words against the clock. It is a React web app installable as a PWA, published on GitHub Pages, with an optional Capacitor Android wrapper.
+A pass-the-phone party word-guessing game: teammates sit opposite each other, one phone goes around, and each team plays against its own clock. It is a React web app that can be installed as a PWA, with an Android wrapper that has not been released from this repo. In the portfolio it is called Tik-Tak.
 
-The project is **shipped and in maintenance mode: fix reported bugs only, no heavy new work** ([docs/project-brief.fa.md](docs/project-brief.fa.md)).
+The project is **live and in maintenance mode**: bug fixes and the work approved in [GOALS.md](GOALS.md) only.
 
 ## What Works Now
 
-- **Game flow**: intro → setup → player names → seating confirmation → category choice → gameplay → end-game winner screen, plus help and history screens (`screens/*.tsx`, orchestrated by `App.tsx`).
-- **Teams of 4, 6 or 8 players** with opposite seating (`types.ts`, `screens/SeatingConfirmScreen.tsx`, `components/PlayerCircle.tsx`).
-- **Word bank**: about 356 entries in 14 categories (`constants.tsx` `CATEGORIES`), each with 3 difficulty levels (easy single words, medium compounds, hard phrases/proverbs) plus a mixed mode, and each entry translated into 9 languages (`words.ts`, `extraWords.ts`).
-- **9 UI languages**: fa, en, nl, de, fr, ar, tr, pl, uk, with RTL for fa and ar (`i18n.ts`, `translations.ts`).
-- **Game modes**: classic, daily challenge (date-seeded), and custom word packs with share codes (`types.ts` `GameMode`, `database.ts`).
-- **Achievements (10), XP/levels, per-player lifetime stats, match history and word anti-repeat memory**, stored local-first in `localStorage` (`database.ts` `LocalFirstDatabase`).
-- **Optional Google sign-in** for cloud sync via Firebase Auth + Firestore (`firebase.ts`, `firestore.rules`). The game runs without signing in.
-- **Sound engine**: correct-guess melodies, wooden tick-tock timer, last-5-seconds alarm, menu ambience, separate master/SFX/BGM toggles (`soundManager.ts`).
-- **Undo button** during a turn and an install prompt for the PWA (`screens/GameplayScreen.tsx`, `components/InstallPromptModal.tsx`).
-- **Automated tests** (Vitest + Testing Library): game logic, 100 simulated scenarios, sound, database, i18n and user flows (`tests/`). Last recorded run in `README.md`: 18 Nov 2026, 159 tests, all passing.
-- **CI/CD**: `.github/workflows/deploy.yml` builds and deploys to GitHub Pages on every push to `main`; `.github/workflows/android-build.yml` builds a signed AAB + debug APK on demand or on `v*` tags.
+- **Game flow**: intro → setup → categories → player names → seating → gameplay → winner screen, plus help and history (`App.tsx`, `screens/`).
+- **Setup**: 4, 6 or 8 players in teams of two; 3–10 rounds (default 3); 60–300 seconds per round (default 90). Fast mode is the default; a "pass the phone" screen is optional.
+- **Scoring**: each team starts with rounds × round time ÷ number of teams. The team holding the phone when a round ends loses 30 seconds. The team with the most time left wins.
+- **Word bank**: 356 entries in 14 categories, each filled in for 9 languages (`words.ts` 242, `extraWords.ts` 114). By difficulty: 191 easy, 105 medium, 60 hard. Difficulty is set by hand per entry. There are no exact duplicates in Persian or English.
+- **Languages**: the picker shows 9 (fa, en, nl, de, fr, ar, tr, pl, uk). The approved target is fa and en only.
+- **Daily challenge**: the date decides the categories and the difficulty. The words themselves are drawn at random on each device.
+- **Custom word packs**: create, import, delete, and share as a text code starting with `DOUR1:`, which works without a server.
+- **History, leaderboard, XP and 10 achievements**, stored in the browser (`database.ts`). The leaderboard's word count per player is the match total divided by the number of players, not a personal count.
+- **Optional Google sign-in**: settings, stats, history and packs sync both ways. Leaderboard profiles and daily results are only uploaded.
+- **Sound and vibration**: 6 correct-guess melodies, a soft tick, an alarm in the last 5 seconds, music on the intro screen (`soundManager.ts`).
+- **Undo**: for 3 seconds after a correct guess, in fast mode only.
+- **Checks on 2026-12-24**: 175 of 175 tests in 7 files pass, `npm run lint` is clean, `npm run build` succeeds.
 
 ## What Is Half-Done
 
-- **Manual QA still open** (`README.md`): one full round with four real people, and a review of the word lists for duplicate or unsuitable words.
-- **Maryam's 10-scenario QA checklist** (`docs/project-brief.fa.md`) has no recorded pass/fail result per scenario anywhere in the repo.
-- **Offline play is claimed but not built**: the QA checklist and Play Store text say "100% offline", but there is no service worker, and `index.html` loads Tailwind from `cdn.tailwindcss.com`, the Vazirmatn font from Google Fonts and an import map from `esm.sh`. A cold start without network will probably not render correctly. (Unverified on a device.)
-- **Google Play release**: `docs/play-store-guide.fa.md` and the Android workflow exist, but nothing in the repo records whether the app was ever submitted. The guide still tells the reader to merge `feature/database-i18n-overhaul` (stale) and mentions a `playstore-assets` file that is not in the repo.
-- **AI Studio bridge is off** until the `AISTUDIO_REPO` variable is set (`AGENTS.md`).
+- **Offline**: with the page already loaded, the game can be set up and played without a connection (checked in a desktop browser). Opening it from scratch offline fails: there is no service worker, and Tailwind and the fonts come from the network (`index.html`, `index.css`). The `esm.sh` import map in `index.html` looks unused.
+- **Manual QA**: the 10 scenarios in [docs/project-brief.fa.md](docs/project-brief.fa.md) have no recorded result, and one full round with four real people is still to be played.
+- **Word review**: nobody has yet checked the list for unsuitable or too obscure entries.
+- **Pull request checks**: no workflow runs the tests on a pull request yet.
+- **Google Play**: parked in GOALS.md. The Android workflow has never succeeded (13 of 13 runs failed). The likely cause is the use of `secrets` in a step's `if:` in `android-build.yml`, which GitHub does not allow. Which game owns the app ID `com.solonovate.dour` is also being confirmed; see [the guide](docs/play-store-guide.fa.md).
 
-## Known Bugs / Security Notes
+## Automation
 
-Bugs and inconsistencies (none fixed here; docs-only change):
-- Test-count drift: `README.md` says the last run had "5 files"; `tests/` now has 7 test files. Re-run `npm test` and update the README line.
-- Language claims disagree: `README.md` and the `<meta name="description">` in `index.html` say "Persian and English"; the code supports 9 languages.
-- `metadata.json` declares `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API`, and `vite.config.ts` injects `GEMINI_API_KEY` into the bundle, but no source file calls Gemini. Leftover from AI Studio.
+| Workflow | State on 2026-12-24 |
+|---|---|
+| Live copy at `/Dour/` (built by the site repo every six hours) | Up to date with `6c0613c` |
+| `deploy.yml` (this repo's own GitHub Pages) | Last two runs failed (4 and 9 December); last success 3 December |
+| `aistudio-sync.yml` (bridge to `Dour-studio`) | Switched on, but it has never succeeded: GitHub refuses the login at checkout, which points to a missing or expired `AISTUDIO_SYNC_TOKEN` |
+| `android-build.yml` | Never succeeded, see above |
 
-Security:
-- No private keys, keystores or `.env` files are committed; `.gitignore` covers them (`SECURITY.md`).
-- `firebase-applet-config.json` contains the Firebase **web** config (API key, project ID, OAuth client ID). Firebase web keys are public by design; protection comes from `firestore.rules` (owner-only access under `users/{uid}`, public read of `publicPacks`, and create only by the signed-in owner with 3–200 words). Worth confirming in the Google Cloud console that the key has HTTP-referrer restrictions.
-- `vite.config.ts` would bake `GEMINI_API_KEY` into the public JS bundle if it were ever set at build time. It is not set in `deploy.yml`, so today nothing leaks. Do not set it.
-- `publicPacks` are world-readable by design (share codes). There is no moderation of shared word lists.
+## Known Bugs
+
+Found by reading the code; none is fixed here.
+
+1. **Small selections are padded with other words.** If fewer than 25 words match, the game adds other difficulties and then other categories. "Sports, easy" has 5 matching words, so most cards come from elsewhere (`App.tsx`, `buildSessionPool`).
+2. **Opening Help during a game resets the word counter**, so the saved match and XP are too low.
+3. **Starting the daily challenge overwrites the player's saved categories, difficulty and selected packs.**
+4. **A daily challenge finished after midnight resets the streak.**
+5. **Sharing a pack with more than 100 words drops the rest without a message.**
+6. **The short 6-character code shown on a pack cannot be imported**; only the `DOUR1:` text works.
+7. **A pack deleted while signed out can come back** after the next sign-in.
+8. **In-app text is out of date**: it claims offline play and an upcoming store release, and Help gives 90 seconds as the minimum round time instead of 60.
+
+## Security and Privacy Notes
+
+- No private keys, keystores or `.env` files are committed (`.gitignore`, [SECURITY.md](SECURITY.md)).
+- `firebase-applet-config.json` holds the Firebase **web** config, which is public by design. Access is controlled by `firestore.rules`. Two things can only be checked in the consoles: that these rules are the ones deployed, and that the key is restricted to the site's domains.
+- Data in shared word packs is not private. [The privacy policy](public/privacy-policy.html) describes what is stored.
+- There is no in-app way to delete a cloud account yet. This is needed before any Google Play release.
+- `vite.config.ts` would put `GEMINI_API_KEY` into the public bundle if it were set at build time. It is not set and nothing uses it. Do not set it. The Gemini capability in `metadata.json` is a leftover too.
 
 ## Tech Stack
 
-- React 19 + TypeScript 5.8, built with Vite 6 (`package.json`, `vite.config.ts`, `base: './'` for GitHub Pages)
-- Tailwind CSS via CDN script (`index.html`), plus `index.css`; icons from `lucide-react`
-- Firebase 12 (Auth with Google popup, Firestore) for optional sync
-- Capacitor 8 Android (`capacitor.config.ts`, app ID `com.solonovate.dour`, `android/`)
-- Tests: Vitest 4, jsdom, Testing Library (`tests/`, `npm test`)
-- Lockfiles: both `package-lock.json` and `bun.lock` are present; CI uses `npm install`
+- React 19, TypeScript 5.8, Vite 6 (`base: './'`)
+- Tailwind CSS from its CDN, plus `index.css`; icons from `lucide-react`
+- Firebase 12 (Google sign-in, Firestore) for optional sync
+- Capacitor 8 for Android (`capacitor.config.ts`, `android/`)
+- Vitest 4, jsdom and Testing Library
+- Both `package-lock.json` and `bun.lock` are present; the workflows use npm
 
-## Where Data / Images Live
+## Where Things Live
 
-- **Word bank**: `words.ts` (core) and `extraWords.ts` (extra), merged into `WORD_BANK`; categories in `constants.tsx`.
-- **UI text**: `translations.ts`, `i18n.ts`.
-- **Player data**: browser `localStorage` (keys `dor_settings`, `dor_sound_*` and the keys in `database.ts`); optionally mirrored to Firestore under `users/{uid}/…` and `publicPacks/{shareCode}` (`firestore.rules`, `firebase-blueprint.json`).
-- **Images**: app icons `public/icon-192.png` and `public/icon-512.png`; mascots and icons are drawn in code (`components/Mascots.tsx`, `components/NeonIcons.tsx`). No other image assets.
-- **Privacy policy**: `public/privacy-policy.html` (served at `/Dour/privacy-policy.html`).
+- **Words**: `words.ts`, `extraWords.ts`; categories in `constants.tsx`
+- **Interface text**: `translations.ts`, `i18n.ts`
+- **Player data**: `localStorage` keys starting with `dor_` and `dour_db_`; after sign-in also Firestore (`firebase-blueprint.json`)
+- **Images**: `public/icon-192.png`, `public/icon-512.png`; mascots and icons are drawn in code
+- **Privacy policy**: `public/privacy-policy.html`, served at `/Dour/privacy-policy.html`
 
 ## Live Link
 
 https://maryamjaberi.github.io/Dour/
-
-(`AGENTS.md`: Maryam's site rebuilds this copy from `main` every six hours.)

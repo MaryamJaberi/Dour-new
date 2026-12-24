@@ -46,7 +46,7 @@ gantt
 
 - Game shipped as a PWA on GitHub Pages; deploy.yml builds and deploys on every push to main
 - Automated suite: 175 tests in 7 files pass locally (npm test), npm run lint clean, npm run build OK
-- Android wrapper and signed-AAB workflow exist (android-build.yml); Play release parked
+- Android wrapper exists; the build workflow (android-build.yml) has never succeeded; Play release parked
 
 ### Next (unblocked)
 
@@ -56,6 +56,8 @@ gantt
 
 ### Blockers / waiting on Maryam
 
+- AI Studio bridge has never completed a run: AISTUDIO_SYNC_TOKEN must be checked or renewed by the owner
+- Which game owns the Google Play app ID com.solonovate.dour must be confirmed in Play Console by the owner
 - Manual QA on a real Android phone and iPhone (airplane mode, PWA install, one full round with 4 people) needs the owner
 - Firebase web key referrer restriction must be checked in the Google Cloud console by the owner
 - `M4.2` [Run the manual QA pass on a real Android phone and iPhone](https://github.com/MaryamJaberi/Dour-new/issues/17)
