@@ -13,12 +13,12 @@ import {
 } from './types';
 import { CATEGORIES } from './constants';
 import {
+  deleteAllCloudData,
   deleteCustomPackFromCloud,
   fetchCustomPacksFromCloud,
   fetchSettingsFromCloud,
   fetchUserMatchHistory,
   fetchUserStatsFromCloud,
-  publishPackToCloud,
   saveCustomPackToCloud,
   saveDailyChallengeToCloud,
   saveMatchToCloud,
@@ -37,6 +37,10 @@ const KEYS = {
   DAILY_CHALLENGES: 'dour_db_daily_challenges_v2',
   SYNC_QUEUE: 'dour_db_sync_queue_v2'
 } as const;
+
+// Which account the data on this device belongs to, and where another account's data waits
+const LOCAL_OWNER_KEY = 'dour_db_local_owner';
+const archiveKey = (userId: string) => `dour_db_archive_${userId}`;
 
 export interface AchievementMeta {
   id: AchievementId;
@@ -416,7 +420,6 @@ class LocalFirstDatabase {
       saveCustomPackToCloud(userId, pack).catch(() => {
         this.enqueueSync({ type: 'pack_save', payload: pack });
       });
-      publishPackToCloud(userId, pack).catch(() => {});
       syncUserStatsToCloud(userId, stats).catch(() => {});
     } else {
       this.enqueueSync({ type: 'pack_save', payload: pack });
@@ -432,6 +435,8 @@ class LocalFirstDatabase {
       deleteCustomPackFromCloud(userId, packId).catch(() => {
         this.enqueueSync({ type: 'pack_delete', payload: { packId } });
       });
+    } else {
+      this.enqueueSync({ type: 'pack_delete', payload: { packId } });
     }
     return remaining;
   }
@@ -521,7 +526,47 @@ class LocalFirstDatabase {
     return safeReadJSON<SyncQueueItem[]>(KEYS.SYNC_QUEUE, []).length;
   }
 
-  async syncWithCloud(userId: string): Promise<{ cloudSettings: GameSettings | null; syncedItems: number }> {
+  /**
+   * Keeps accounts on a shared device apart: another account's data is set aside, and this
+   * account's own data is brought back. Games played before any sign-in join the first account.
+   * Returns true when the local data was replaced.
+   */
+  private claimLocalData(userId: string): boolean {
+    const owner = localStorage.getItem(LOCAL_OWNER_KEY);
+    if (owner === userId) return false;
+    if (owner) {
+      const current: Record<string, string> = {};
+      Object.values(KEYS).forEach(key => {
+        const value = localStorage.getItem(key);
+        if (value !== null) current[key] = value;
+      });
+      // Must succeed before anything is cleared, otherwise the other account would lose data
+      localStorage.setItem(archiveKey(owner), JSON.stringify(current));
+      Object.values(KEYS).forEach(key => localStorage.removeItem(key));
+      const own = safeReadJSON<Record<string, string>>(archiveKey(userId), {});
+      Object.entries(own).forEach(([key, value]) => localStorage.setItem(key, value));
+      localStorage.removeItem(archiveKey(userId));
+    }
+    localStorage.setItem(LOCAL_OWNER_KEY, userId);
+    return Boolean(owner);
+  }
+
+  getSettings(): GameSettings | null {
+    return safeReadJSON<GameSettings | null>(KEYS.SETTINGS, null);
+  }
+
+  /** Deletes the user's cloud data first; local data is cleared only if that succeeded. */
+  async deleteAccountData(userId: string): Promise<void> {
+    await deleteAllCloudData(userId);
+    Object.values(KEYS).forEach(key => localStorage.removeItem(key));
+    localStorage.removeItem(LOCAL_OWNER_KEY);
+    localStorage.removeItem(archiveKey(userId));
+  }
+
+  async syncWithCloud(
+    userId: string
+  ): Promise<{ cloudSettings: GameSettings | null; syncedItems: number; localReplaced: boolean }> {
+    const localReplaced = this.claimLocalData(userId);
     let syncedItems = 0;
     const queue = safeReadJSON<SyncQueueItem[]>(KEYS.SYNC_QUEUE, []);
     const remaining: SyncQueueItem[] = [];
@@ -543,6 +588,9 @@ class LocalFirstDatabase {
         remaining.push(item);
       }
     }
+    // The account changed or was deleted while uploading: leave the current local data alone
+    const stillOwner = () => localStorage.getItem(LOCAL_OWNER_KEY) === userId;
+    if (!stillOwner()) return { cloudSettings: null, syncedItems, localReplaced };
     safeWriteJSON(KEYS.SYNC_QUEUE, remaining);
 
     // Hydrate from cloud & merge
@@ -552,6 +600,7 @@ class LocalFirstDatabase {
       fetchCustomPacksFromCloud(userId),
       fetchUserMatchHistory(userId)
     ]);
+    if (!stillOwner()) return { cloudSettings: null, syncedItems, localReplaced };
 
     if (cloudStats) {
       const localStats = this.getStats();
@@ -600,7 +649,7 @@ class LocalFirstDatabase {
       }
     }
 
-    return { cloudSettings, syncedItems };
+    return { cloudSettings, syncedItems, localReplaced };
   }
 }
 

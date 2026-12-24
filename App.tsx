@@ -13,8 +13,7 @@ import GameplayScreen from './screens/GameplayScreen';
 import HistoryScreen from './screens/HistoryScreen';
 import HelpScreen from './screens/HelpScreen';
 import { sound } from './soundManager';
-import { auth, syncSettingsToCloud } from './firebase';
-import { onAuthStateChanged } from 'firebase/auth';
+import { getCloudUser, onCloudUserChanged, syncSettingsToCloud } from './firebase';
 
 interface SessionWordItem {
   id: string;
@@ -87,10 +86,14 @@ const App: React.FC = () => {
 
   // Subscribe once to Firebase Auth & hydrate/sync cloud database cleanly
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+    const unsubscribe = onCloudUserChanged(async (user) => {
       if (user) {
         try {
-          const { cloudSettings } = await dbRepo.syncWithCloud(user.uid);
+          const { cloudSettings, localReplaced } = await dbRepo.syncWithCloud(user.uid);
+          if (localReplaced) {
+            // Another account used this device: do not carry over its names and choices
+            setSettings(prev => ({ ...DEFAULT_SETTINGS, language: prev.language, ...dbRepo.getSettings() }));
+          }
           if (cloudSettings && cloudSettings.language in TRANSLATIONS) {
             setSettings(prev => {
               const merged = { ...prev, ...cloudSettings };
@@ -129,8 +132,9 @@ const App: React.FC = () => {
   const saveSettings = (newSettings: GameSettings) => {
     setSettings(newSettings);
     localStorage.setItem('dor_settings', JSON.stringify(newSettings));
-    if (auth.currentUser) {
-      syncSettingsToCloud(auth.currentUser.uid, newSettings).catch(console.error);
+    const cloudUser = getCloudUser();
+    if (cloudUser) {
+      syncSettingsToCloud(cloudUser.uid, newSettings).catch(console.error);
     }
   };
 
@@ -475,7 +479,7 @@ const App: React.FC = () => {
           gameMode={activeMode}
           dailyDateKey={activeDailyDateKey}
           onFinish={(entry) => {
-            const { history: updated } = dbRepo.recordMatch(entry, settings, auth.currentUser?.uid);
+            const { history: updated } = dbRepo.recordMatch(entry, settings, getCloudUser()?.uid);
             setHistory(updated);
           }}
           onExit={() => { setGameStatus(GameStatus.Setup); setCurrentScreen('INTRO'); }}
@@ -489,6 +493,10 @@ const App: React.FC = () => {
           language={settings.language}
           history={history}
           onBack={() => setCurrentScreen('INTRO')}
+          onDataDeleted={() => {
+            setSettings({ ...DEFAULT_SETTINGS, language: settings.language });
+            setHistory([]);
+          }}
         />
       )}
 
